@@ -8,9 +8,18 @@ const bricolage = localFont({
   variable: "--font-bricolage",
 });
 
+const title = "Ahsan Raza, Lead Engineer";
+const description = "Lead Engineer, full-stack and AI. I bring AI into live products without breaking them.";
+
+// Vercel sets this to the site's main address, so previews keep working when the domain changes.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
-  title: "Ahsan Raza, Lead Engineer",
-  description: "Lead Engineer, full-stack and AI. I bring AI into live products without breaking them.",
+  metadataBase: host ? new URL(`https://${host}`) : undefined,
+  title,
+  description,
+  openGraph: { title, description, type: "website", siteName: "Ahsan Raza", url: "/" },
+  twitter: { card: "summary_large_image", creator: "@AhsanCommits" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
