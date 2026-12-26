@@ -29,7 +29,7 @@ Add each project when it ships, with a one-line pitch, a screenshot or short cli
 | Project | Repo | One-line pitch |
 |---|---|---|
 | Loudship | [loudship](https://github.com/AhsanCommits/loudship) | Turns your shipped GitHub work into LinkedIn post drafts. Free, open source, bring your own AI key. Live at loudship.vercel.app |
-| Distribution ERP | distribution-erp (private until ready) | A small ERP for distribution businesses: invoicing, credit control, stock and route sales |
+| Distribution ERP | No repo link: shown as a case study with screenshots | A small ERP for distribution businesses: invoicing, credit control, stock and route sales |
 | LLM Eval Harness | [llm-eval-harness](https://github.com/AhsanCommits/llm-eval-harness) | A noise-aware CI gate for LLM apps, with a RAG pipeline as the worked example |
 | PG Job Queue | [pg-job-queue](https://github.com/AhsanCommits/pg-job-queue) | Background jobs on plain Postgres, chaos-tested and benchmarked |
 | Collab Editor | [collab-editor](https://github.com/AhsanCommits/collab-editor) | A real-time, offline-first collaborative editor with measured sync latency |
