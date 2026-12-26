@@ -2,9 +2,15 @@
 
 [![CI](https://github.com/AhsanCommits/site/actions/workflows/ci.yml/badge.svg)](https://github.com/AhsanCommits/site/actions/workflows/ci.yml)
 
-The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI.
+The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI. One page, built with Next.js, TypeScript and Tailwind.
 
-**Status:** being built. The content and design rules are in [the brief](docs/brief.md).
+**Status:** built, not live yet.
+
+## Start here
+
+1. [The brief](docs/brief.md): who the site is for, the facts it may use, and the design and content rules
+2. [How it is built](docs/ARCHITECTURE.md): the parts, and what happens when the sentence changes
+3. [Trade-offs](docs/TRADE-OFFS.md): what was chosen and what it cost
 
 ## Run it
 
@@ -21,6 +27,17 @@ Then open http://localhost:3106.
 
 `npm run lint`, `npm run typecheck` and `npm run build` are the checks that run on every pull request.
 
+## Change the content
+
+| To change | Edit |
+|---|---|
+| A project card | Add an entry to `src/content/projects.ts` and its picture to `public/projects` |
+| The sentence, the about text or the links | `src/content/profile.ts` |
+| Writing | Add a post to `posts` in `src/content/profile.ts`. The section shows once there is one |
+| The link preview picture | Replace `src/app/opengraph-image.png` (1200 by 630) and its `.alt.txt` |
+
+New facts go into [the brief](docs/brief.md) first.
+
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT license](LICENSE). The font is [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), under the SIL Open Font License.
