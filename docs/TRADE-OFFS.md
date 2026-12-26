@@ -12,4 +12,4 @@
 
 ## Checked by hand
 
-On 26 December 2026, on a production build running locally: Lighthouse accessibility 100 and best practices 100 on mobile. The main text showed in 0.7 seconds on a simulated slow 4G phone, and nothing moved while loading.
+On 26 December 2026, on the live site: Lighthouse on mobile gave 100 for accessibility, best practices and SEO. The main text showed in 0.8 seconds on a simulated slow 4G phone, and nothing moved while loading.

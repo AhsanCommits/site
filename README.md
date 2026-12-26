@@ -4,7 +4,7 @@
 
 The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI. One page, built with Next.js, TypeScript and Tailwind.
 
-**Status:** built, not live yet.
+**Live at [ahsancommits.vercel.app](https://ahsancommits.vercel.app).** Every merge to `main` goes live.
 
 ## Start here
 
