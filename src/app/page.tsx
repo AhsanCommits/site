@@ -40,11 +40,11 @@ export default function Home() {
               <div className="self-end">
                 <h3 className="text-4xl font-bold tracking-tight">{project.name}</h3>
                 <p className="mt-3 max-w-[36ch] text-xl leading-snug">{project.pitch}</p>
-                <p className="mt-6 flex flex-wrap gap-3 font-medium">
+                <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-medium">
                   <a href={project.demo} className="bg-ink px-6 py-3 text-white hover:bg-accent">
                     Open {project.name}
                   </a>
-                  <a href={project.repo} aria-label={`Read the code of ${project.name}`} className={`px-3 py-3 ${link}`}>
+                  <a href={project.repo} aria-label={`Read the code of ${project.name}`} className={`py-3 ${link}`}>
                     Read the code
                   </a>
                 </p>
@@ -83,13 +83,13 @@ export default function Home() {
         <ul className={`mt-4 flex flex-wrap gap-x-8 ${lead}`}>
           {links.map(({ name, href }) => (
             <li key={name}>
-              <a href={href} className={`inline-block py-2 ${link}`}>
+              <a href={href} className={`inline-block min-w-6 py-2 ${link}`}>
                 {name}
               </a>
             </li>
           ))}
         </ul>
-        <p aria-hidden className="mt-10 -ml-[0.04em] text-[15vw] leading-[0.95] font-extrabold tracking-[-0.045em] whitespace-nowrap">
+        <p aria-hidden className="mt-10 -ml-[0.04em] text-[calc((100vw-2.5rem)*0.163)] leading-[0.95] font-extrabold tracking-[-0.045em] whitespace-nowrap md:text-[calc((100vw-5rem)*0.163)]">
           ahsancommits
         </p>
       </footer>
