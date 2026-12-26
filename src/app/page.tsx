@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Sentence } from "@/components/sentence";
 import { about, links, posts } from "@/content/profile";
 import { projects } from "@/content/projects";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const heading = "text-[clamp(2.7rem,6vw,6rem)] leading-[0.95] font-bold tracking-[-0.035em] text-balance";
 const lead = "text-[clamp(1.25rem,1.8vw,1.7rem)] leading-tight font-medium";
