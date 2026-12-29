@@ -149,7 +149,7 @@ export function Film() {
       </noscript>
       <div className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${state === "loading" ? "opacity-0" : ""}`} />
-        <div ref={monitor} className="absolute left-1/2 -translate-1/2 opacity-0 transition-opacity duration-500" />
+        <div ref={monitor} className="absolute left-1/2 -translate-1/2 bg-black opacity-0 transition-opacity duration-500" />
         {/* The wide cinema frame. The controls live in its bars. */}
         <div ref={frame} className="absolute inset-0 flex flex-col justify-between font-medium [--bar:max(3.75rem,calc((100svh-100vw/2.39)/2))] max-md:[--bar:4.5rem]">
           {state === "waiting" && <Begin onBegin={begin} />}
