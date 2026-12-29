@@ -19,7 +19,7 @@ flowchart LR
   film -- "Skip, reduced motion, no 3D" --> simple["/simple"]
 ```
 
-The film has one clock. The picture asks `cuts.ts` what to show at that second, and the music is moved to match if the two drift more than 0.15 seconds apart. Pausing, hiding the tab or scrolling to the credits stops the clock. Eight seconds into the last shot, the credits roll by themselves until the visitor scrolls, taps or presses a key.
+The film has one clock. The picture asks `cuts.ts` what to show at that second, and the music is moved to match if the two drift more than 0.15 seconds apart. Pausing, hiding the tab or scrolling to the credits stops the clock. Eight seconds into the last shot, the credits roll by themselves. Scrolling holds them for three seconds; a click, a tap or a key stops them.
 
 Browsers block sound until the first click. The film tries to start with sound, and shows a Begin button only where that is refused.
 

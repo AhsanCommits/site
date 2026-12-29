@@ -31,6 +31,7 @@ export function Film() {
     let gone = false;
     let stop: (() => void) | undefined;
     let game: ReturnType<typeof clip> | undefined;
+    let rest = 0;
     (async () => {
       try {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) throw new Error("still");
@@ -72,15 +73,14 @@ export function Film() {
               over = !over;
               setState(over ? "over" : "playing");
             }
-            // The credits roll by themselves, unless the visitor is already scrolling.
+            // The credits roll by themselves, from wherever the page is.
             const time = performance.now();
             const gap = Math.min(0.1, (time - before) / 1000);
             before = time;
-            if (roll.current === "ready" && since > 8 && !held.current) {
-              roll.current = scrollY > 0 ? "done" : "rolling";
-              y = 0;
-            }
-            if (roll.current === "rolling") {
+            if (roll.current === "ready" && since > 8 && !held.current) roll.current = "rolling";
+            if (roll.current === "rolling" && time > rest) {
+              // Counted in fractions, because a frame moves the page by less than a pixel.
+              if (Math.abs(scrollY - y) > 2) y = scrollY;
               y += gap * innerHeight * 0.075;
               scrollTo({ top: y, behavior: "instant" });
               if (y >= document.documentElement.scrollHeight - innerHeight) roll.current = "done";
@@ -100,14 +100,19 @@ export function Film() {
         if (!gone) router.replace("/simple");
       }
     })();
-    // Any touch hands the page back to the visitor.
-    const yours = () => {
+    // Scrolling holds the credits for a moment. A click, a tap or a key stops them.
+    const wait = () => void (rest = performance.now() + 3000);
+    const halt = () => {
       if (roll.current === "rolling") roll.current = "done";
     };
-    const touches = ["wheel", "touchstart", "pointerdown", "keydown"];
-    touches.forEach((name) => addEventListener(name, yours, { passive: true }));
+    const scrolls = ["wheel", "touchstart", "touchmove"];
+    const stops = ["click", "keydown"];
+    scrolls.forEach((name) => addEventListener(name, wait, { passive: true }));
+    // Heard first, so that "Watch again" can still set them ready.
+    stops.forEach((name) => addEventListener(name, halt, true));
     return () => {
-      touches.forEach((name) => removeEventListener(name, yours));
+      scrolls.forEach((name) => removeEventListener(name, wait));
+      stops.forEach((name) => removeEventListener(name, halt, true));
       gone = true;
       stop?.();
       game?.close();
@@ -157,7 +162,7 @@ export function Film() {
               <Link href="/simple" className={`${button} flex items-center`}>Skip</Link>
             </div>
           </header>
-          <p ref={year} className="absolute top-[calc(var(--bar)+1rem)] left-5 text-[clamp(1.2rem,2.1vw,2.2rem)] font-medium tabular-nums [text-shadow:0_0_14px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:left-10" />
+          <p ref={year} className="absolute top-[calc(var(--bar)+1rem)] right-5 text-[clamp(1.2rem,2.1vw,2.2rem)] font-medium tabular-nums [text-shadow:0_0_14px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:right-10" />
           <p ref={line} className="mt-auto text-[clamp(1.3rem,2.1vw,2.2rem)] font-medium px-5 pb-8 text-center leading-tight text-balance [text-shadow:0_0_28px_rgb(0_0_0/.9),0_0_10px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:pb-10" />
           <div className="h-(--bar) bg-black" />
         </div>
