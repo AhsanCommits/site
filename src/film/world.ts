@@ -12,7 +12,7 @@ const SLAB = { w: 64, h: 118, d: 14, face: -40, cols: 14, rows: 24, deep: 2 };
 export const CITY = -3000;
 
 /** What a shot can set. Everything rests at 0. */
-export const REST = { type: 0, lamp: 1, slit: 0, broken: 0, core: 0, ball: 0, ask: 0, screen: 0, risen: 0, dawn: 0, sun: -0.06, helix: 0, awake: 0, page: 0, wall: 1, more: 0 };
+export const REST = { type: 0, lamp: 1, slit: 0, broken: 0, core: 0, ball: 0, ask: 0, screen: 0, risen: 0, dawn: 0, sun: -0.06, helix: 0, awake: 0, page: 3, wall: 1, more: 0 };
 export type State = typeof REST;
 
 /** What to draw now. */

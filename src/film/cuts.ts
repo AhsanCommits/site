@@ -17,7 +17,7 @@ const cuts = (phone: boolean): Shot[] => {
     { for: 1 },
     // One lamp, in all that dark.
     { for: 8, from: [120, 30, 440, -30, 14, -100, 38], to: [104, 27, 410, -30, 14, -100, 38], state: { wall: [0, 0] }, years: ["December 2024"], line: "The holidays were the only time I had.", fade: "in" },
-    { for: 7, from: v([0.5, 1.3, 88.3, 0.02, 1.16, 86, 32], [-0.1, 1.35, 88.9, -0.16, 1.16, 86, 32]), to: v([0.34, 1.28, 87.9, 0, 1.18, 86, 32], [-0.1, 1.33, 88.6, -0.16, 1.18, 86, 32]), state: { type: [0.1, 0.98], wall: [0, 0] }, years: ["December 2024"], line: "So I built." },
+    { for: 7, from: v([0.5, 1.3, 88.3, 0.02, 1.16, 86, 32], [0, 1.2, facing[2] + 0.35, 0, 1.17, 86, 40]), to: v([0.34, 1.28, 87.9, 0, 1.18, 86, 32], [0, 1.18, facing[2] + 0.05, 0, 1.17, 86, 40]), state: { type: [0.1, 0.98], wall: [0, 0] }, years: ["December 2024"], line: "So I built." },
     { for: 8.5, from: [0, 2.4, 91, 0, 3, 40, 40], to: [6, 30, 230, 42, 22, -100, 46], state: { type: [1.2, 1.3], wall: [0, 0] }, years: ["December 2024"], line: "Fast. And it held.", fade: "out" },
     { for: 1 },
     // The slab opens.

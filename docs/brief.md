@@ -49,7 +49,7 @@ Add each project when it ships, with a one-line pitch, a screenshot or short cli
 
 ## Design rules
 
-- The home page is a film, "The long night": slow, vast and dark, with its own music. It tells the story above. It is set in a night desert of its own making, and nothing is borrowed from any movie. The wall first appears in June 2025, with the job, and opens in November 2025, the climax. The one clip is Rockstar's own Vice City trailer, embedded from their YouTube channel.
+- The home page is a film, "The long night": slow, vast and dark, with its own music. It tells the story above. It is set in a night desert of its own making, and nothing is borrowed from any movie. The wall first appears in June 2025, with the job, and opens in November 2025, the climax. The one clip is Rockstar's own Vice City trailer, embedded from their YouTube channel. The site on the monitor in December 2024 is hellomaintenance.co.uk as it looked in December 2026, shown at Ahsan's decision.
 - Everyone can skip it. Skip, reduced motion and a missing 3D chip lead to the simple page.
 - The simple page: minimal, light and fast, one accent colour, good typography, subtle hover effects. Inspiration for feel only (leerob.com, brittanychiang.com); don't copy a layout.
 - The film must hold a steady picture on a phone. The simple page stays fast, with no 3D.

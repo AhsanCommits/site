@@ -1,8 +1,13 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import built from "./built.jpg";
 import { COMMAND, FIRST } from "./typed";
 
 export const DESK = 86;
+
+/** The parts of the finished site, in the order they are built: x, y, width, height on the sheet. */
+const BAR = 115;
+const PARTS = [[0, 0, 1536, 75], [0, 75, 1536, 40], [0, 115, 768, 215], [0, 330, 768, 240], [0, 570, 768, 280], [768, 115, 768, 735], [0, 850, 1536, 46]];
 
 /** The first scene: a desk at night. A commit is typed as you scroll, and Enter sends it. */
 export function desk() {
@@ -135,6 +140,26 @@ export function desk() {
     page.needsUpdate = true;
   }
 
+  // The site from that December, put together part by part.
+  const site = new Image();
+  site.src = built.src;
+  function build(t: number) {
+    const done = site.complete && site.naturalWidth ? Math.ceil(THREE.MathUtils.clamp((t - 0.12) / 0.32, 0, 1) * PARTS.length) : 0;
+    const part = THREE.MathUtils.smoothstep(t, 0.52, 0.97);
+    const down = done && t < 1.1 ? Math.round(part * (site.naturalHeight - 896)) : 0;
+    if (shown === `built${done} ${down}`) return;
+    shown = `built${done} ${down}`;
+    ink.fillStyle = "#251a1d";
+    ink.fillRect(0, 0, 1536, 896);
+    for (const [x, y, w, h] of PARTS.slice(0, done)) ink.drawImage(site, x, y, w, h, x, y, w, h);
+    // Its bar stays while the page moves under it.
+    if (down > 0) ink.drawImage(site, 0, BAR + down, 1536, 896 - BAR, 0, BAR, 1536, 896 - BAR);
+    // A white page would blind the camera in a dark room.
+    ink.fillStyle = "rgba(16, 11, 12, 0.5)";
+    ink.fillRect(0, 0, 1536, 896);
+    page.needsUpdate = true;
+  }
+
   // A small game of our own, in fat pixels: a square runs and jumps over blocks.
   function game(time: number) {
     const tick = Math.floor(time * 14);
@@ -162,7 +187,7 @@ export function desk() {
   return {
     group,
     lights: [lamp, lamp.target, screenLight],
-    /** "awake" is the seconds since the film started. "scene" 1 types a first web page instead of the commit; 2 plays a game. */
+    /** "awake" is the seconds since the film started. "scene" 1 types a first web page instead of the commit; 2 plays a game; 3 builds the site. */
     update(t: number, time: number, awake: number, scene = 0) {
       const near = group.visible ? 1 : 0;
       // The lamp stutters once, like a real switch.
@@ -172,6 +197,7 @@ export function desk() {
       screenLight.intensity = 0.9 * near;
       if (!near) return;
       if (scene === 2) game(time);
+      else if (scene === 3) build(t);
       else type(Math.round(THREE.MathUtils.clamp((t - 0.12) / 0.8, 0, 1) * (scene ? FIRST : COMMAND).length), t > 1.12, time % 1 < 0.55, scene === 1);
       send.position.y = enter.y - 0.008 * Math.exp(-(((t - 1.1) / 0.05) ** 2));
     },
