@@ -10,7 +10,7 @@ const TAIL = 16;
  * after any change here or to the lengths in cuts.ts, call score(edit(false).starts) in a browser and save the result.
  */
 export async function score(starts: number[]) {
-  const [life, games, closed, first, years, , open, typing, built, silence, slab, city, alone, still, breaks, slow, back, , ball, loudship, lights, , morning] = starts;
+  const [life, games, closed, first, years, , open, typing, built, silence, slab, city, alone, still, breaks, slow, back, , ball, lead, loudship, more, lights, , morning] = starts;
   const ctx = new OfflineAudioContext(2, Math.ceil((morning + TAIL) * 44100), 44100);
   const play = instruments(ctx, master(ctx));
 
@@ -83,8 +83,22 @@ export async function score(starts: number[]) {
   play.pad(ball + 0.5, 9, [D * 1.89, D * 3.78, D * 4], 0.09, 420);
   play.boom(ball + 8.6, 0.6);
   play.bell(ball + 8.7, 587.3, 0.05, 3);
+  // The climax: the same stone as before, in the major key and with nothing held back.
+  play.riser(lead - 2.2, 2.4, 0.13);
+  play.boom(lead + 0.1, 1.3);
+  play.brass(lead + 0.12, D, 5, 0.32);
+  play.brass(lead + 3.4, D * 1.5, 5.4, 0.26);
+  play.pad(lead + 0.2, 5, [D * 2, D * 4, D * 5.04, D * 6], 0.12, 1300);
+  play.pad(lead + 3.4, 6.8, [D * 3, D * 6, D * 7.55, D * 9], 0.12, 1700);
+  play.boom(lead + 3.4, 0.9);
+  [587.3, 740, 880, 1174.7].forEach((note, i) => play.bell(lead + 3.6 + i * 0.5, note, 0.045, 5));
   play.boom(loudship, 0.7);
   play.pad(loudship, 7.6, [D * 3.17, D * 4.76, D * 6.34], 0.08, 900);
+
+  // Other desks, one small bell each.
+  play.pad(more, 8.4, [D * 2, D * 4.76, D * 6], 0.08, 700);
+  [440, 587.3, 659.3, 880].forEach((note, i) => play.bell(more + 1.4 + i * 1.5, note, 0.04, 4));
+  play.boom(more, 0.4);
 
   // One light, then all of them.
   const chords = [[D * 2, D * 6, D * 8], [D * 1.587, D * 6.35, D * 8], [D * 2.378, D * 7.13, D * 9.51]];

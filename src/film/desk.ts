@@ -130,7 +130,7 @@ export function desk() {
     if (blink && !sent) ink.fillRect(156 + ink.measureText(line).width, 212, 28, 60);
     if (sent) {
       ink.fillStyle = "#8f7f7c";
-      ink.fillText("[main] add a way back", 90, 370);
+      ink.fillText("[main] build the first version", 90, 370);
     }
     page.needsUpdate = true;
   }

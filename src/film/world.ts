@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { Reflector } from "three/addons/objects/Reflector.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -13,7 +12,7 @@ const SLAB = { w: 64, h: 118, d: 14, face: -40, cols: 14, rows: 24, deep: 2 };
 export const CITY = -3000;
 
 /** What a shot can set. Everything rests at 0. */
-export const REST = { type: 0, lamp: 1, slit: 0, broken: 0, core: 0, ball: 0, ask: 0, screen: 0, risen: 0, dawn: 0, sun: -0.06, helix: 0, awake: 0, page: 0 };
+export const REST = { type: 0, lamp: 1, slit: 0, broken: 0, core: 0, ball: 0, ask: 0, screen: 0, risen: 0, dawn: 0, sun: -0.06, helix: 0, awake: 0, page: 0, wall: 1, more: 0 };
 export type State = typeof REST;
 
 /** What to draw now. */
@@ -30,7 +29,7 @@ export type Now = {
 };
 
 const common = /* glsl */ `
-  uniform float time, lamp, slit, broken, core, ball, ask, screen, risen, dawn, sun, scale, helix, awake; uniform vec3 ballAt;
+  uniform float time, lamp, slit, broken, core, ball, ask, screen, risen, dawn, sun, scale, helix, awake, wall, more; uniform vec3 ballAt;
   varying vec3 at;
   const vec3 LAMP = vec3(-0.74, 1.62, ${DESK}.3), CORE = vec3(0.0, 56.0, ${SLAB.face - SLAB.d / 2}.0), WARM = vec3(1.0, 0.6, 0.27), EMBER = vec3(1.0, 0.24, 0.05);
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -59,7 +58,7 @@ const common = /* glsl */ `
   float sunlit(vec3 p) {
     vec3 l = sunward(); float s = (p.z - ${SLAB.face}.0) / -l.z; if (s < 0.0) return 1.0;
     vec3 q = p + l * s; float soft = 0.4 + s * 0.035;
-    float slab = smoothstep(soft, -soft, abs(q.x) - ${SLAB.w / 2}.0) * smoothstep(soft, -soft, q.y - ${SLAB.h}.0) * (1.0 - smoothstep(0.0, 0.5, broken));
+    float slab = smoothstep(soft, -soft, abs(q.x) - ${SLAB.w / 2}.0) * smoothstep(soft, -soft, q.y - ${SLAB.h}.0) * (1.0 - smoothstep(0.0, 0.5, broken)) * wall;
     return 1.0 - slab;
   }
   // The light that falls through the open slab.
@@ -73,7 +72,7 @@ const common = /* glsl */ `
     float y = v.y / 45.0, thick = exp(-max(cameraPosition.y, 0.0) / 45.0) * (abs(y) < 0.001 ? 1.0 : (1.0 - exp(-y)) / y);
     float veil = 0.7 + 0.6 * noise(at.xz * 0.006 + time * 0.006 + at.y * 0.012);
     vec3 d = v / far;
-    return mix(c, sky(normalize(vec3(d.x, max(d.y, 0.0) * 0.4 + 0.012, d.z))) * mix(1.0, 0.6, dawn), 1.0 - exp(-far * mix(0.0017, 0.0011, dawn) * thick * veil));
+    return mix(c, sky(normalize(vec3(d.x, max(d.y, 0.0) * 0.4 + 0.012, d.z))) * mix(1.0, 0.6, dawn), 1.0 - exp(-far * mix(0.0009, 0.0007, dawn) * thick * veil));
   }
   // Everything that lights stone: a cold moon from the side, the sun, the ember inside, the beam and the desk lamp.
   vec3 lit(vec3 n) {
@@ -81,6 +80,17 @@ const common = /* glsl */ `
     vec3 day = vec3(1.6, 0.74, 0.3) * max(dot(n, sunward()) * 0.9 + 0.08, 0.0) * sunlit(at) + vec3(0.13, 0.07, 0.05);
     vec3 e = CORE - at, l = LAMP - at; float a = dot(e, e) + 30.0, b = dot(l, l) + 0.1;
     return mix(moon, day, dawn) + EMBER * core * 1500.0 * max(dot(n, e) / sqrt(a), 0.0) / a + vec3(1.0, 0.72, 0.42) * beam(at) * 1.3 * (0.25 + 0.75 * max(n.y, 0.0)) + WARM * lamp * 2.4 * max(dot(n, l) / sqrt(b), 0.0) / b;
+  }`;
+/** The height of the sand. It is level where people stand, and rises into dunes all around. */
+const dunes = /* glsl */ `
+  // A long climb on the side of the wind, a sharp crest, a steep fall.
+  float ridge(float s) { float f = fract(s), g = f < 0.72 ? f / 0.72 : (1.0 - f) / 0.28; g = 1.0 - sqrt((1.0 - g) * (1.0 - g) + 0.006); return g * g * 0.55 + g * 0.45; }
+  float dune(vec2 p) {
+    float open = smoothstep(70.0, 620.0, length(vec2(p.x, p.y - clamp(p.y, -60.0, 300.0)))) * smoothstep(900.0, 1700.0, distance(p, vec2(0.0, ${CITY}.0)));
+    float level = smoothstep(12.0, 90.0, length(vec2(max(abs(p.x) - 34.0, 0.0), p.y - clamp(p.y, -60.0, 90.0))));
+    vec2 w = p + (vec2(noise(p * 0.0041), noise(p.yx * 0.0041 + 7.0)) - 0.5) * 130.0;
+    float big = ridge(dot(w, vec2(0.0024, 0.0021)) + noise(p * 0.0016 + 3.0) * 1.5), small = ridge(dot(w, vec2(0.0125, 0.0085)) + noise(p * 0.006) * 1.2);
+    return big * (16.0 + 70.0 * noise(p * 0.0011 + 11.0)) * open + small * 6.0 * open - 1.7 * level * (1.0 - open) * (1.0 - small);
   }`;
 const vertex = "varying vec3 at; void main() { vec4 w = modelMatrix * vec4(position, 1.0); at = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }";
 
@@ -216,8 +226,8 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
       vec4 c = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * c; gl_PointSize = clamp((0.9 + 0.9 * seed) * scale / -c.z, 3.0, 90.0);
       tint = mix(WARM, EMBER, step(0.82, seed)) * up * (0.8 + 0.2 * sin(time + seed * 80.0)) * 1.5; at = p; }`, `varying vec3 tint; ${spark}`, additive));
   const far = new THREE.BufferGeometry();
-  far.setAttribute("position", new THREE.Float32BufferAttribute([-0.74, 1.62, DESK + 0.3, 5.1, 43.7, CITY + 12.6], 3));
-  const beacons = new THREE.Points(far, stone("varying vec3 tint; void main() { vec4 c = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * c; gl_PointSize = clamp(5.0 * scale / -c.z, 0.035 * scale / 1.8, 0.07 * scale); tint = WARM * lamp * 2.6 * smoothstep(8.0, 40.0, -c.z) * smoothstep(1500.0, 1000.0, -c.z) * (1.0 - 0.75 * dawn); at = position; }", `varying vec3 tint; ${spark}`, additive));
+  far.setAttribute("position", new THREE.Float32BufferAttribute([-0.74, 1.62, DESK + 0.3, 5.1, 43.7, CITY + 12.6, -58, 2.2, 40, 74, 2.4, 4, -96, 5, -70, 30, 2, 128], 3));
+  const beacons = new THREE.Points(far, stone("varying vec3 tint; void main() { vec4 c = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * c; gl_PointSize = clamp(5.0 * scale / -c.z, 0.035 * scale / 1.8, 0.07 * scale); float late = position.z < -1000.0 || distance(position.xz, LAMP.xz) < 1.0 ? 1.0 : smoothstep(0.0, 0.12, more - fract(position.x * 0.137 + 0.5)); tint = WARM * lamp * 2.6 * late * smoothstep(8.0, 40.0, -c.z) * smoothstep(1500.0, 1000.0, -c.z) * (1.0 - 0.75 * dawn); at = position; }", `varying vec3 tint; ${spark}`, additive));
   // Biology: two strands and their rungs, as tall as the slab.
   const strand = new THREE.BufferGeometry();
   const count = phone ? 3200 : 5200;
@@ -241,7 +251,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
         vec3 o = cameraPosition, d = normalize(at - o), sum = vec3(0.0); float reach = 420.0;
         if (d.y < 0.0) reach = min(reach, -o.y / d.y);
         float s = (${SLAB.face}.0 - o.z) / d.z; vec3 q = o + d * s;
-        if (s > 0.0 && broken < 0.02 && abs(q.x) < ${SLAB.w / 2}.0 && abs(q.x) > slit * 0.5 && q.y < ${SLAB.h}.0) reach = min(reach, s);
+        if (wall > 0.5 && s > 0.0 && broken < 0.02 && abs(q.x) < ${SLAB.w / 2}.0 && abs(q.x) > slit * 0.5 && q.y < ${SLAB.h}.0) reach = min(reach, s);
         vec3 v = o - ballAt; float b = dot(v, d), e = b * b - dot(v, v) + 1444.0;
         if (ball > 0.0 && e > 0.0 && -b - sqrt(e) > 0.0) reach = min(reach, -b - sqrt(e));
         float each = reach / ${steps}.0, turn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + time) * 43758.5453);
@@ -250,7 +260,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
           vec3 p = o + d * (float(i) + turn) * each;
           float thick = exp(-p.y / 42.0) * (0.45 + 1.1 * noise(p.xz * 0.035 + vec2(time * 0.05, p.y * 0.05)));
           vec3 a = CORE - p;
-          sum += thick * (vec3(1.0, 0.70, 0.40) * beam(p) * 1.5 + vec3(1.0, 0.46, 0.17) * dawn * sunlit(p) * facing * 0.3 + EMBER * core * 420.0 / (dot(a, a) + 160.0));
+          sum += thick * (vec3(1.0, 0.70, 0.40) * beam(p) * 1.5 / (1.0 + slit * 0.12) + vec3(1.0, 0.46, 0.17) * dawn * sunlit(p) * facing * 0.3 + EMBER * core * 420.0 / (dot(a, a) + 160.0));
         }
         gl_FragColor = vec4(sum * each * 0.0034, 1.0);
       }`,
@@ -262,38 +272,42 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   air.frustumCulled = false;
   air.renderOrder = 5;
 
-  // Wet black stone to the horizon.
-  const floor = new Reflector(new THREE.PlaneGeometry(12000, 12000), {
-    textureWidth: phone ? 512 : 1024,
-    textureHeight: phone ? 512 : 1024,
-    clipBias: 0.002,
-    shader: {
-      name: "Plain",
-      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
-      vertexShader: "uniform mat4 textureMatrix; varying vec3 at; varying vec4 seen; void main() { seen = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); at = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
-      fragmentShader: /* glsl */ `${common} uniform sampler2D tDiffuse; varying vec4 seen;
-        void main() {
-          vec3 eye = normalize(cameraPosition - at); float far = distance(cameraPosition, at), fine = 1.0 / (1.0 + far * 0.03);
-          float wet = smoothstep(0.42, 0.6, grain(at.xz * 0.02) * 0.75 + grain(at.xz * 0.21) * 0.25);
-          vec2 uv = seen.xy / seen.w + (vec2(noise(at.xz * 1.7), noise(at.zx * 1.7 + 9.0)) - 0.5) * 0.012 * fine;
-          vec3 mirror = vec3(0.0);
-          for (int i = 0; i < 9; i++) { float k = (float(i) + hash(gl_FragCoord.xy * 0.37 + float(i))) / 9.0 - 0.5; mirror += min(texture2D(tDiffuse, uv + vec2(0.0, k * mix(0.09, 0.022, wet))).rgb, vec3(3.0)); }
-          float shine = mix(0.10, 0.42, wet) + 0.5 * pow(1.0 - max(eye.y, 0.0), 5.0);
-          float tone = mix(0.13, 0.05, wet) * (0.6 + 0.8 * mix(0.5, grain(at.xz * 1.3), fine));
-          gl_FragColor = vec4(fogged(tone * lit(vec3(0.0, 1.0, 0.0)) + mirror / 9.0 * shine), 1.0);
-        }`,
-    },
-  });
-  Object.assign((floor.material as THREE.ShaderMaterial).uniforms, uniforms);
-  floor.rotation.x = -Math.PI / 2;
+  // Sand to the horizon: rings around the place where things happen, close together there and wider far away.
+  const [rings, spokes] = phone ? [260, 480] : [420, 900];
+  const sand = new THREE.BufferGeometry();
+  const spots: number[] = [];
+  const faces: number[] = [];
+  for (let r = 0; r <= rings; r++) {
+    const k = r / rings, far = k * 1300 + 6700 * k ** 8;
+    for (let a = 0; a < spokes; a++) {
+      const turn = ((a + (r % 2) / 2) / spokes) * Math.PI * 2, i = r * spokes + a, next = r * spokes + ((a + 1) % spokes);
+      spots.push(Math.cos(turn) * far, 0, Math.sin(turn) * far);
+      if (r < rings) faces.push(i, next, i + spokes, next, next + spokes, i + spokes);
+    }
+  }
+  sand.setAttribute("position", new THREE.Float32BufferAttribute(spots, 3));
+  sand.setIndex(faces);
+  const floor = new THREE.Mesh(
+    sand,
+    stone(
+      `${dunes} void main() { vec4 w = modelMatrix * vec4(position, 1.0); w.y = dune(w.xz); at = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      /* glsl */ `${dunes} void main() {
+        vec2 p = at.xz; float far = distance(cameraPosition, at), e = max(0.25, far * 0.004), here = dune(p);
+        vec3 n = normalize(vec3(here - dune(p + vec2(e, 0.0)), e, here - dune(p + vec2(0.0, e))));
+        // Ripples run across the wind and fade before they can shimmer.
+        float across = dot(p, vec2(0.78, 0.62)) * 7.0 + noise(p * 0.35) * 5.0, near = smoothstep(1.6, 0.2, fwidth(across));
+        n = normalize(n + vec3(0.78, 0.0, 0.62) * cos(across) * 0.16 * near * smoothstep(0.55, 0.95, n.y));
+        float tone = mix(0.52, 0.3, dawn) * (0.78 + 0.44 * grain(p * 0.05)) * mix(1.0, 0.8 + 0.4 * noise(p * 14.0), near);
+        vec3 c = vec3(1.0, 0.84, 0.68) * tone * lit(n);
+        // Loose sand blowing low over the ground.
+        float wind = noise(vec2(dot(p, vec2(0.62, -0.78)) * 0.16, dot(p, vec2(0.78, 0.62)) * 0.012 - time * 0.22));
+        c += mix(vec3(0.018, 0.021, 0.026), vec3(0.16, 0.08, 0.035), dawn) * smoothstep(0.62, 0.95, wind) * smoothstep(20.0, 160.0, far);
+        gl_FragColor = vec4(fogged(c), 1.0);
+      }`,
+      { side: THREE.DoubleSide },
+    ),
+  );
   floor.frustumCulled = false;
-  const reflect = floor.onBeforeRender;
-  floor.onBeforeRender = function (...args) {
-    const shown = air.visible;
-    air.visible = false;
-    reflect.apply(this, args);
-    air.visible = shown;
-  };
 
   const start = desk();
   scene.add(slab, towers, home, ball, people, beacons, life, air, floor, start.group, ...start.lights);
@@ -364,10 +378,10 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     camera.updateMatrixWorld();
     back.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
     dome.position.set(x, 0, z);
-    floor.position.set(x, 0, z);
     const inCity = z < CITY / 2;
+    floor.position.set(0, 0, inCity ? CITY + 150 : 150);
     life.visible = wanted.helix > 0;
-    slab.visible = !inCity && !life.visible;
+    slab.visible = !inCity && !life.visible && wanted.wall > 0;
     towers.visible = home.visible = inCity;
     ball.visible = wanted.ball > 0;
     ball.position.set(0, wanted.ball, DESK - 26);
@@ -426,7 +440,6 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
         o.material.dispose();
       }
     });
-    floor.dispose();
     shown.dispose();
     env.dispose();
     bloom.dispose();
