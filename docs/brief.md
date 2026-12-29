@@ -20,8 +20,8 @@ Use only the facts below. Don't add numbers, employers, clients or claims that a
 - **Before:** Associate Software Engineer at Coding Cops (2024-2025: JavaScript, Next.js, Ruby on Rails and Vue, then React, Python and AWS Lambda microservices). Freelance web work during my degree, after a web-development bootcamp and internship at Tech Step (2020).
 - **Education:** B.S. Computer Science, COMSATS University Islamabad (2020-2024).
 - **The story, for the film:**
-  - My parents hoped for a doctor, so I took biology at school. In 2020 I chose computer science.
-  - COVID moved the first semester home. I used the time to learn web development.
+  - My parents hoped for a doctor, so I took biology at school, in 2016 and again in 2018. But I grew up playing computer games, and a keyboard already felt natural. In 2020 I chose computer science.
+  - COVID moved the first semester home. I used the time to learn web development at a bootcamp. PHP was the hardest part, because I came from biology and not from programming. For the rest of the degree I studied by day and taught myself web development at night.
   - I built FiXiFi's website as a freelancer over the December 2024 holidays, the only time I had. They hired me full time in June 2025, without a whiteboard round.
   - The rest of the team was five time zones away, and asleep for the first hours of my day.
 - **Stack I use daily:** TypeScript, Next.js, React, Node.js, PostgreSQL, Drizzle, PHP, Tailwind, Docker, GitHub Actions, and the OpenAI and Anthropic APIs.

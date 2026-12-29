@@ -124,6 +124,10 @@ export function instruments(ctx: BaseAudioContext, out: AudioNode) {
     bell(when: number, hz: number, level = 0.09, length = 2.4) {
       for (const [ratio, part] of [[1, 1], [2.01, 0.45], [2.99, 0.22], [5.4, 0.1]]) wave("sine", hz * ratio, when, length, swell(when, level * part, 0.004, length / ratio ** 0.6 - 0.05, [out, hall]));
     },
+    /** One note of an old game. */
+    chip(when: number, hz: number, level = 0.03) {
+      wave("square", hz, when, 0.16, swell(when, level, 0.003, 0.13, [out, hall]));
+    },
     /** One short low string note, for the pulse under a scene. */
     pulse(when: number, hz: number, level = 0.16) {
       const f = ctx.createBiquadFilter();

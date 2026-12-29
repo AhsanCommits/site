@@ -10,7 +10,7 @@ const TAIL = 16;
  * after any change here or to the lengths in cuts.ts, call score(edit(false).starts) in a browser and save the result.
  */
 export async function score(starts: number[]) {
-  const [life, closed, first, years, , open, typing, built, silence, slab, city, alone, still, breaks, slow, back, , ball, loudship, lights, , morning] = starts;
+  const [life, games, closed, first, years, , open, typing, built, silence, slab, city, alone, still, breaks, slow, back, , ball, loudship, lights, , morning] = starts;
   const ctx = new OfflineAudioContext(2, Math.ceil((morning + TAIL) * 44100), 44100);
   const play = instruments(ctx, master(ctx));
 
@@ -19,6 +19,10 @@ export async function score(starts: number[]) {
   play.pad(life + 0.2, 9, [D * 2, D * 4, D * 6, D * 7.55], 0.085, 800);
   play.boom(life + 0.3, 0.35);
   for (let i = 0; i < 16; i++) play.bell(life + 0.8 + i * 0.44, 293.7 * [1, 1.26, 1.5, 1.888, 2, 1.5][i % 6], 0.028, 1.8);
+  // A game, late at night.
+  play.pad(games, 8, [D * 2, D * 4, D * 6], 0.06, 420);
+  [0, 2, 4, 7, 4, 2, 7, 9, 11, 9, 7, 4, 2, 4, 0, 0, 2, 4, 7, 11, 14, 11, 9, 7, 9, 4, 7, 2].forEach((step, i) => play.chip(games + 0.5 + i * 0.21, 293.7 * 2 ** (step / 12), 0.032));
+  for (let i = 0; i < 20; i++) play.key(games + 0.6 + i * 0.3 + Math.random() * 0.12, 0.07 + Math.random() * 0.04);
   // The world closes, one window at a time, faster and then slower.
   play.pad(closed, 10, [D * 1.587, D * 4.76, D * 6], 0.085, 600);
   play.boom(closed, 0.5);

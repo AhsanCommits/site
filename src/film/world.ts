@@ -374,7 +374,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     people.visible = wanted.risen > 0;
     air.visible = wanted.slit + wanted.core + wanted.dawn > 0;
     start.group.visible = !inCity && !life.visible && Math.hypot(x, z - DESK) < 260;
-    start.update(wanted.type, seconds, wanted.lamp * 9, wanted.page > 0);
+    start.update(wanted.type, seconds, wanted.lamp * 9, wanted.page);
     composer.render(dt);
   }
 
