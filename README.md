@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/AhsanCommits/site/actions/workflows/ci.yml/badge.svg)](https://github.com/AhsanCommits/site/actions/workflows/ci.yml)
 
-The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI. One page, built with Next.js, TypeScript and Tailwind.
+The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI. The home page is a short film drawn live in the browser, and a simple page sits behind Skip. Built with Next.js, TypeScript, Tailwind and three.js.
 
 **Live at [ahsancommits.vercel.app](https://ahsancommits.vercel.app).** Every merge to `main` goes live.
 
 ## Start here
 
 1. [The brief](docs/brief.md): who the site is for, the facts it may use, and the design and content rules
-2. [How it is built](docs/ARCHITECTURE.md): the parts, and what happens when the sentence changes
+2. [How it is built](docs/ARCHITECTURE.md): the parts, and how the film keeps time with its music
 3. [Trade-offs](docs/TRADE-OFFS.md): what was chosen and what it cost
 
 ## Run it
@@ -31,6 +31,7 @@ Then open http://localhost:3106.
 
 | To change | Edit |
 |---|---|
+| The film's words and shots | `src/film/cuts.ts`. If the lengths change, record the music again (see `src/film/score.ts`) |
 | A project card | Add an entry to `src/content/projects.ts` and its picture to `public/projects` |
 | The sentence, the about text or the links | `src/content/profile.ts` |
 | Writing | Add a post to `posts` in `src/content/profile.ts`. The section shows once there is one |

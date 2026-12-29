@@ -1,10 +1,35 @@
 # How it is built
 
-The whole site is built into plain HTML ahead of time. There is no database, no API and no tracking. One small part runs in the browser: the sentence at the top.
+Both pages are built into plain HTML ahead of time. There is no database, no API and no tracking.
+
+- `/` is the film. It plays by itself, then the end credits hold the about text, the projects and the links.
+- `/simple` is the same person on one light page. One small part of it runs in the browser: the sentence at the top.
+
+## The film
+
+Everything is drawn live with three.js. There is no video file.
 
 ```mermaid
 flowchart LR
-  profile["content/profile.ts<br/>sentence, about, links, posts"] --> page["app/page.tsx<br/>the page"]
+  cuts["film/cuts.ts<br/>shots, words, camera"] --> film["film/film.tsx<br/>clock, controls, credits"]
+  film --> world["film/world.ts<br/>draws one moment"]
+  desk["film/desk.ts"] --> world
+  music["public/night.m4a"] --> film
+  score["film/score.ts<br/>writes the music"] -. recorded once .-> music
+  film -- "Skip, reduced motion, no 3D" --> simple["/simple"]
+```
+
+The film has one clock. The picture asks `cuts.ts` what to show at that second, and the music is moved to match if the two drift more than 0.15 seconds apart. Pausing, hiding the tab or scrolling to the credits stops the clock.
+
+Browsers block sound until the first click. The film tries to start with sound, and shows a Begin button only where that is refused.
+
+Before it starts, the film draws every scene once and times the heaviest one. A slow machine gets a slightly softer picture instead of a jerky one.
+
+## The simple page
+
+```mermaid
+flowchart LR
+  profile["content/profile.ts<br/>sentence, about, links, posts"] --> page["app/simple/page.tsx<br/>the page"]
   projects["content/projects.ts<br/>project cards"] --> page
   profile --> sentence["components/sentence.tsx<br/>runs in the browser"]
   sentence --> page

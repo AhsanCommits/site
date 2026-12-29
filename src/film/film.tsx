@@ -1,0 +1,146 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { projects } from "@/content/projects";
+import { Begin } from "./begin";
+import { Credits } from "./credits";
+import { edit } from "./cuts";
+import { music, type Music } from "./music";
+
+/** The film plays by itself, in step with its music. Skip, reduced motion and a missing 3D chip all lead to the simple page. */
+export function Film() {
+  const frame = useRef<HTMLDivElement>(null);
+  const credits = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const line = useRef<HTMLParagraphElement>(null);
+  const name = useRef<HTMLDivElement>(null);
+  const clock = useRef(0);
+  const held = useRef(true);
+  const track = useRef<Music | null>(null);
+  const [sound, setSound] = useState<"off" | "on" | "muted">("on");
+  const [state, setState] = useState<"loading" | "waiting" | "playing" | "paused" | "over">("loading");
+  const router = useRouter();
+
+  useEffect(() => {
+    let gone = false;
+    let stop: (() => void) | undefined;
+    (async () => {
+      try {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) throw new Error("still");
+        const { play } = await import("./world");
+        await document.fonts.ready;
+        if (gone) return;
+        const cut = edit(innerWidth < 700);
+        let last = performance.now();
+        let over = false;
+        let now = cut.at(0);
+        stop = play(
+          canvas.current!,
+          projects[0].image.src,
+          () => {
+            const time = performance.now();
+            const rolled = Math.min(1, Math.max(0, 1 - credits.current!.getBoundingClientRect().top / innerHeight));
+            // The film waits while it is paused, in a hidden tab or scrolled away.
+            if (!held.current && rolled < 0.5 && (track.current?.ready() ?? true)) clock.current += Math.min(0.1, (time - last) / 1000);
+            last = time;
+            track.current?.follow(clock.current, !held.current && rolled < 0.5);
+            now = cut.at(clock.current);
+            return { ...now, credits: rolled, paused: held.current && rolled === 0 };
+          },
+          (_, rolling) => {
+            line.current!.textContent = now.line ?? "";
+            line.current!.style.opacity = String(now.shown * (1 - rolling));
+            const since = clock.current - cut.length;
+            name.current!.style.opacity = String(Math.min(1, Math.max(0, since - 2.4)) * Math.max(0, 1 - rolling * 3));
+            name.current!.inert = since < 2.6 || rolling > 0.3;
+            frame.current!.style.opacity = String(Math.max(0, 1 - rolling * 3));
+            frame.current!.inert = rolling > 0.3;
+            if (since > 2.4 !== over) {
+              over = !over;
+              setState(over ? "over" : "playing");
+            }
+          },
+        );
+        track.current = music();
+        // Straight in where the browser allows sound, or behind one click where it does not.
+        const refused = await track.current.start().catch((e: Error) => e);
+        if (gone) return;
+        if (refused?.name === "NotAllowedError") return setState("waiting");
+        if (refused) setSound("off");
+        held.current = false;
+        setState("playing");
+      } catch {
+        // No motion wanted, or no 3D here: the simple page says it all.
+        if (!gone) router.replace("/simple");
+      }
+    })();
+    return () => {
+      gone = true;
+      stop?.();
+      track.current?.close();
+      track.current = null;
+    };
+  }, [router]);
+
+  function toggle() {
+    held.current = !held.current;
+    setState(held.current ? "paused" : "playing");
+  }
+  function begin() {
+    // If the music cannot load, the picture goes on without it.
+    track.current?.start().catch(() => setSound("off"));
+    again();
+    setState("playing");
+  }
+  function mute() {
+    track.current?.mute(sound === "on");
+    setSound(sound === "on" ? "muted" : "on");
+  }
+  function again() {
+    clock.current = 0;
+    held.current = false;
+  }
+
+  const button = "min-h-11 cursor-pointer underline underline-offset-4 hover:no-underline";
+  return (
+    <main className="bg-[#040506] text-[#f1f2f2]">
+      <noscript>
+        <a href="/simple" className="block px-5 py-4 underline">This film needs JavaScript. Open the simple page instead.</a>
+      </noscript>
+      <div className="sticky top-0 h-svh overflow-hidden">
+        <canvas ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${state === "loading" ? "opacity-0" : ""}`} />
+        {/* The wide cinema frame. The controls live in its bars. */}
+        <div ref={frame} className="absolute inset-0 flex flex-col justify-between font-medium [--bar:max(3.75rem,calc((100svh-100vw/2.39)/2))] max-md:[--bar:4.5rem]">
+          {state === "waiting" && <Begin onBegin={begin} />}
+          <header className="relative z-10 flex h-(--bar) items-center justify-between bg-black px-5 md:px-10">
+            <span>Ahsan Raza</span>
+            <div className="flex gap-5">
+              {sound !== "off" && state !== "loading" && state !== "waiting" && <button type="button" onClick={mute} className={button}>{sound === "on" ? "Mute" : "Unmute"}</button>}
+              {(state === "playing" || state === "paused") && <button type="button" onClick={toggle} className={button}>{state === "paused" ? "Play" : "Pause"}</button>}
+              {state === "over" && <button type="button" onClick={again} className={button}>Watch again</button>}
+              <Link href="/simple" className={`${button} flex items-center`}>Skip</Link>
+            </div>
+          </header>
+          <p ref={line} className="mt-auto text-[clamp(1.3rem,2.1vw,2.2rem)] font-medium px-5 pb-8 text-center leading-tight text-balance [text-shadow:0_0_28px_rgb(0_0_0/.9),0_0_10px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:pb-10" />
+          <div className="h-(--bar) bg-black" />
+        </div>
+        <div ref={name} style={{ opacity: 0 }} className="absolute inset-x-5 bottom-[calc(max(3.75rem,(100svh-100vw/2.39)/2)+2rem)] text-center">
+          <h1 className="mb-3 text-[clamp(2.8rem,6vw,6.5rem)] leading-none font-bold tracking-[-0.035em]">Ahsan commits.</h1>
+          <p className="text-[clamp(1.1rem,1.9vw,1.9rem)] font-medium">Lead Engineer, full-stack and AI</p>
+          <p className="mt-3 text-lg">Scroll for the credits</p>
+        </div>
+      </div>
+      <div aria-hidden className="h-[10svh]" />
+      <Credits ref={credits} />
+      {/* After the credits: one more scene. */}
+      <section aria-label="After the credits" className="relative z-10 flex min-h-svh items-center justify-center bg-black px-5">
+        <p className="font-mono text-[clamp(1.1rem,2.6vw,2.4rem)]">
+          <span className="text-[#ff6a2b]">$ </span>git checkout -b next
+          <span aria-hidden className="ml-[0.15em] inline-block h-[1em] w-[0.55em] translate-y-[0.15em] bg-current motion-safe:animate-[blink_1.1s_steps(1)_infinite]" />
+        </p>
+      </section>
+    </main>
+  );
+}

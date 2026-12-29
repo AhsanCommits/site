@@ -19,6 +19,11 @@ Use only the facts below. Don't add numbers, employers, clients or claims that a
   - The bridge between a legacy PHP platform and a new AI-first platform team: written specs, edge-case walkthroughs and design reviews.
 - **Before:** Associate Software Engineer at Coding Cops (2024-2025: JavaScript, Next.js, Ruby on Rails and Vue, then React, Python and AWS Lambda microservices). Freelance web work during my degree, after a web-development bootcamp and internship at Tech Step (2020).
 - **Education:** B.S. Computer Science, COMSATS University Islamabad (2020-2024).
+- **The story, for the film:**
+  - My parents hoped for a doctor, so I took biology at school. In 2020 I chose computer science.
+  - COVID moved the first semester home. I used the time to learn web development.
+  - I built FiXiFi's website as a freelancer over the December 2024 holidays, the only time I had. They hired me full time in June 2025, without a whiteboard round.
+  - The rest of the team was five time zones away, and asleep for the first hours of my day.
 - **Stack I use daily:** TypeScript, Next.js, React, Node.js, PostgreSQL, Drizzle, PHP, Tailwind, Docker, GitHub Actions, and the OpenAI and Anthropic APIs.
 - **Links:** [GitHub](https://github.com/AhsanCommits) · [LinkedIn](https://www.linkedin.com/in/ahsancommits) · [X](https://x.com/AhsanCommits) · ahsancommits@gmail.com
 
@@ -44,8 +49,10 @@ Add each project when it ships, with a one-line pitch, a screenshot or short cli
 
 ## Design rules
 
-- Original design: minimal, light and fast, one accent colour, good typography, subtle hover effects. Inspiration for feel only (leerob.com, brittanychiang.com); don't copy a layout.
-- Fast on a phone; no 3D scenes or heavy animation.
+- The home page is a film, "The long night": slow, vast and dark, with its own music. It tells the story above. No sand, and nothing borrowed from any movie.
+- Everyone can skip it. Skip, reduced motion and a missing 3D chip lead to the simple page.
+- The simple page: minimal, light and fast, one accent colour, good typography, subtle hover effects. Inspiration for feel only (leerob.com, brittanychiang.com); don't copy a layout.
+- The film must hold a steady picture on a phone. The simple page stays fast, with no 3D.
 - Free assets only: open-source icons (Lucide, Simple Icons) and fonts. No paid icon or font files in the repo.
 - Page title, description and an Open Graph image so links preview well on LinkedIn and X.
 
