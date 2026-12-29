@@ -7,7 +7,6 @@ const FROM = 12;
 export function clip(holder: HTMLElement, { start, end, view }: { start: number; end: number; view: number[] }) {
   let frame: HTMLIFrameElement | null = null;
   let playing = false;
-  let whole = true;
   let ran = true;
   const tell = (func: string) => frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), HOST);
   const hear = (e: MessageEvent) => {
@@ -15,8 +14,9 @@ export function clip(holder: HTMLElement, { start, end, view }: { start: number;
     try {
       const { playerState: state, size } = JSON.parse(e.data).info ?? {};
       if (state !== undefined) playing = state === 1 || (playing && state !== 0);
-      // Chrome's phone preview draws an embedded player at a half or a third of its size. Then the drawn game stays alone.
-      if (size?.width) whole = size.width > frame!.clientWidth * 0.9;
+      // Chrome's phone preview draws an embedded player at a half or a third of its size. Give it as much more room.
+      const off = size?.width ? frame!.clientWidth / size.width : 1;
+      if (off > 1.1) frame!.style.width = frame!.style.height = `${off * 100}%`;
     } catch {}
   };
   addEventListener("message", hear);
@@ -24,11 +24,11 @@ export function clip(holder: HTMLElement, { start, end, view }: { start: number;
     frame?.remove();
     frame = null;
     playing = false;
-    whole = ran = true;
+    ran = true;
     holder.style.opacity = "0";
   }
   return {
-    follow(second: number, running: boolean) {
+    follow(second: number, running: boolean, rolled: number) {
       // Started a little early, so YouTube's own title and buttons have faded by the time it is seen.
       if (second < start - 6.5 || second >= end) return frame && drop();
       if (!frame) {
@@ -44,14 +44,14 @@ export function clip(holder: HTMLElement, { start, end, view }: { start: number;
       }
       if (running !== ran) tell((ran = running) ? "playVideo" : "pauseVideo");
       // The camera faces the monitor straight on, so the clip only needs its size and height on the page.
-      const screen = holder.parentElement!.clientHeight;
+      const screen = holder.previousElementSibling!.clientHeight;
       const metre = screen / (2 * (view[2] - 86) * Math.tan((view[6] * Math.PI) / 360));
       const height = 0.7 * metre;
       holder.style.width = `${1.2 * metre}px`;
       holder.style.height = `${height}px`;
-      holder.style.top = `${screen / 2 - (1.25 - view[1]) * metre}px`;
+      holder.style.top = `${scrollY + screen / 2 - (1.25 - view[1]) * metre}px`;
       // YouTube asks for at least 200 pixels each way.
-      holder.style.opacity = second >= start && playing && whole && height >= 200 ? "1" : "0";
+      holder.style.opacity = second >= start && playing && height >= 200 ? String(Math.max(0, 1 - rolled * 3)) : "0";
     },
     close() {
       removeEventListener("message", hear);

@@ -50,13 +50,13 @@ export function Film() {
           projects[0].image.src,
           () => {
             const time = performance.now();
-            const rolled = Math.min(1, Math.max(0, 1 - credits.current!.getBoundingClientRect().top / innerHeight));
+            const rolled = Math.min(1, Math.max(0, 1 - credits.current!.getBoundingClientRect().top / canvas.current!.clientHeight));
             // The film waits while it is paused, in a hidden tab or scrolled away.
             if (!held.current && rolled < 0.5 && (track.current?.ready() ?? true)) clock.current += Math.min(0.1, (time - last) / 1000);
             last = time;
             track.current?.follow(clock.current, !held.current && rolled < 0.5);
             now = cut.at(clock.current);
-            game?.follow(clock.current, !held.current && rolled < 0.5);
+            game?.follow(clock.current, !held.current && rolled < 0.5, rolled);
             return { ...now, credits: rolled, paused: held.current && rolled === 0 };
           },
           (_, rolling) => {
@@ -143,13 +143,12 @@ export function Film() {
 
   const button = "min-h-11 cursor-pointer underline underline-offset-4 hover:no-underline";
   return (
-    <main className="bg-[#040506] text-[#f1f2f2]">
+    <main className="relative bg-[#040506] text-[#f1f2f2]">
       <noscript>
         <a href="/simple" className="block px-5 py-4 underline">This film needs JavaScript. Open the simple page instead.</a>
       </noscript>
       <div className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${state === "loading" ? "opacity-0" : ""}`} />
-        <div ref={monitor} className="absolute left-1/2 -translate-1/2 bg-black opacity-0 transition-opacity duration-500" />
         {/* The wide cinema frame. The controls live in its bars. */}
         <div ref={frame} className="absolute inset-0 flex flex-col justify-between font-medium [--bar:max(3.75rem,calc((100svh-100vw/2.39)/2))] max-md:[--bar:4.5rem]">
           {state === "waiting" && <Begin onBegin={begin} />}
@@ -172,6 +171,8 @@ export function Film() {
           <p className="mt-3 text-lg">Scroll for the credits</p>
         </div>
       </div>
+      {/* Outside the frame above, whose edge would crop it in Chrome's phone preview. */}
+      <div ref={monitor} className="pointer-events-none absolute left-1/2 -translate-1/2 bg-black opacity-0 transition-opacity duration-500" />
       <div aria-hidden className="h-[10svh]" />
       <Credits ref={credits} />
       {/* After the credits: one more scene. */}
