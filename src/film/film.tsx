@@ -18,6 +18,7 @@ export function Film() {
   const name = useRef<HTMLDivElement>(null);
   const clock = useRef(0);
   const held = useRef(true);
+  const roll = useRef<"ready" | "rolling" | "done">("ready");
   const track = useRef<Music | null>(null);
   const [sound, setSound] = useState<"off" | "on" | "muted">("on");
   const [state, setState] = useState<"loading" | "waiting" | "playing" | "paused" | "over">("loading");
@@ -35,6 +36,8 @@ export function Film() {
         const cut = edit(innerWidth < 700);
         let last = performance.now();
         let over = false;
+        let y = 0;
+        let before = last;
         let now = cut.at(0);
         stop = play(
           canvas.current!,
@@ -61,6 +64,19 @@ export function Film() {
               over = !over;
               setState(over ? "over" : "playing");
             }
+            // The credits roll by themselves, unless the visitor is already scrolling.
+            const time = performance.now();
+            const gap = Math.min(0.1, (time - before) / 1000);
+            before = time;
+            if (roll.current === "ready" && since > 8 && !held.current) {
+              roll.current = scrollY > 0 ? "done" : "rolling";
+              y = 0;
+            }
+            if (roll.current === "rolling") {
+              y += gap * innerHeight * 0.075;
+              scrollTo({ top: y, behavior: "instant" });
+              if (y >= document.documentElement.scrollHeight - innerHeight) roll.current = "done";
+            }
           },
         );
         track.current = music();
@@ -76,7 +92,14 @@ export function Film() {
         if (!gone) router.replace("/simple");
       }
     })();
+    // Any touch hands the page back to the visitor.
+    const yours = () => {
+      if (roll.current === "rolling") roll.current = "done";
+    };
+    const touches = ["wheel", "touchstart", "pointerdown", "keydown"];
+    touches.forEach((name) => addEventListener(name, yours, { passive: true }));
     return () => {
+      touches.forEach((name) => removeEventListener(name, yours));
       gone = true;
       stop?.();
       track.current?.close();
@@ -101,6 +124,7 @@ export function Film() {
   function again() {
     clock.current = 0;
     held.current = false;
+    roll.current = "ready";
   }
 
   const button = "min-h-11 cursor-pointer underline underline-offset-4 hover:no-underline";
