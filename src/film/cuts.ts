@@ -5,10 +5,12 @@ type Shot = { for: number; from?: number[]; to?: number[]; state?: Partial<Recor
 
 const cuts = (phone: boolean): Shot[] => {
   const v = (wide: number[], tall: number[]) => (phone ? tall : wide);
+  // Straight at the monitor. On a phone it fills the width, or a clip on it would be too small to play.
+  const facing = [0, 1.15, phone ? 86 + innerHeight / innerWidth : 87.85, 0, 1.15, 86, 40];
   return [
     // Before: another life, a game, a closed world, a first page, four years.
     { for: 8, from: [30, 1.8, 150, 0, 36, -30, 42], to: [18, 1.8, 138, 0, 40, -30, 42], state: { helix: [0.05, 1], lamp: [0, 0] }, line: "My parents wanted a doctor, so I took biology. Twice.", fade: "in" },
-    { for: 7, from: v([-0.34, 1.02, 87.2, 0.02, 1.13, 86, 40], [0, 1.4, 88.5, 0, 1.08, 86, 32]), to: v([-0.24, 1.0, 87.1, 0.03, 1.13, 86, 40], [0, 1.38, 88.3, 0, 1.08, 86, 32]), state: { page: [2, 2] }, line: "But I grew up on computer games. A keyboard felt like home." },
+    { for: 7, from: facing, to: facing, state: { page: [2, 2] }, line: "But I grew up on Vice City. A keyboard felt like home." },
     { for: 9, from: [150, 118, CITY + 330, 0, 40, CITY, 36], to: [118, 104, CITY + 280, 0, 40, CITY, 36], state: { awake: [1, 0] }, line: "In 2020 I chose computer science. Then COVID sent us all home." },
     { for: 7, from: v([0.62, 1.3, 88.1, 0.12, 1.17, 86, 30], [-0.1, 1.35, 88.9, -0.16, 1.16, 86, 32]), to: v([0.52, 1.29, 87.8, 0.1, 1.17, 86, 30], [-0.1, 1.33, 88.6, -0.16, 1.18, 86, 32]), state: { type: [0.05, 1.05], page: [1, 1] }, line: "At home, I learned to build for the web. The hardest part was PHP." },
     { for: 7.5, from: [0, 2, 400, 0, 40, -40, 30], to: [0, 2, 370, 0, 40, -40, 30], state: { dawn: [1, 0], sun: [0.13, -0.06], lamp: [0, 1] }, line: "Four years. The degree by day, the web by night. Then a first job.", fade: "out" },
@@ -43,8 +45,13 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 export function edit(phone: boolean) {
   const shots = cuts(phone);
   const starts = shots.map((_, i) => shots.slice(0, i).reduce((sum, s) => sum + s.for, 0));
+  // A narrow screen needs a wider lens for the same world.
+  const lens = (view: number[]) => (phone ? [...view.slice(0, 6), Math.min(74, view[6] * 1.55)] : view);
+  const game = shots.findIndex((s) => s.state?.page?.[0] === 2);
   return {
     starts,
+    /** When the game is on the monitor, facing the camera exactly so that a clip can lie on it. */
+    clip: { start: starts[game], end: starts[game + 1], view: lens(shots[game].from!) },
     /** The second morning begins. The name follows. */
     length: starts[starts.length - 1],
     at(second: number): Omit<Now, "credits"> & { line?: string; shown: number } {
@@ -55,9 +62,7 @@ export function edit(phone: boolean) {
       if (!shot.from || !shot.to) return { t: second, black: 1, shown: 0 };
       const part = shot.for === Infinity ? 1 - Math.exp(-age / 7) : age / shot.for;
       const mix = ([a, b]: number[], k: number) => a + (b - a) * k;
-      const view = shot.from.map((a, k) => mix([a, shot.to![k]], part));
-      // A narrow screen needs a wider lens for the same world.
-      if (phone) view[6] = Math.min(74, view[6] * 1.55);
+      const view = lens(shot.from.map((a, k) => mix([a, shot.to![k]], part)));
       return {
         t: second,
         view,

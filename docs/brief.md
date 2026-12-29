@@ -20,7 +20,7 @@ Use only the facts below. Don't add numbers, employers, clients or claims that a
 - **Before:** Associate Software Engineer at Coding Cops (2024-2025: JavaScript, Next.js, Ruby on Rails and Vue, then React, Python and AWS Lambda microservices). Freelance web work during my degree, after a web-development bootcamp and internship at Tech Step (2020).
 - **Education:** B.S. Computer Science, COMSATS University Islamabad (2020-2024).
 - **The story, for the film:**
-  - My parents hoped for a doctor, so I took biology at school, in 2016 and again in 2018. But I grew up playing computer games, and a keyboard already felt natural. In 2020 I chose computer science.
+  - My parents hoped for a doctor, so I took biology at school, in 2016 and again in 2018. But I grew up playing Vice City, and a keyboard already felt natural. In 2020 I chose computer science.
   - COVID moved the first semester home. I used the time to learn web development at a bootcamp. PHP was the hardest part, because I came from biology and not from programming. For the rest of the degree I studied by day and taught myself web development at night.
   - I built FiXiFi's website as a freelancer over the December 2024 holidays, the only time I had. They hired me full time in June 2025, without a whiteboard round.
   - The rest of the team was five time zones away, and asleep for the first hours of my day.
@@ -49,7 +49,7 @@ Add each project when it ships, with a one-line pitch, a screenshot or short cli
 
 ## Design rules
 
-- The home page is a film, "The long night": slow, vast and dark, with its own music. It tells the story above. No sand, and nothing borrowed from any movie.
+- The home page is a film, "The long night": slow, vast and dark, with its own music. It tells the story above. No sand, and nothing borrowed from any movie. The one clip is Rockstar's own Vice City trailer, embedded from their YouTube channel.
 - Everyone can skip it. Skip, reduced motion and a missing 3D chip lead to the simple page.
 - The simple page: minimal, light and fast, one accent colour, good typography, subtle hover effects. Inspiration for feel only (leerob.com, brittanychiang.com); don't copy a layout.
 - The film must hold a steady picture on a phone. The simple page stays fast, with no 3D.

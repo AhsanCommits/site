@@ -5,11 +5,12 @@
 | The home page is a film | Opening on the simple page | A visitor in a hurry must press Skip, and the film needs a 3D library and 2.4 MB of music. In return, people remember it |
 | The film is drawn live | A video file | Harder to build, and it depends on the visitor's machine. It stays sharp on every screen and loads faster than a video would |
 | The music is recorded once from code | Playing the code live, or licensed music | It must be recorded again when the cut changes. Writing it live took seconds of work on every visit |
+| The game clip is embedded from YouTube's no-cookie address | Copying the footage into the site | YouTube learns that someone watched the film, and Rockstar can take the clip away. The footage is theirs, so it stays with them |
 | The simple page is built around one sentence, "Ahsan commits…" | A grid of project cards | Projects come second. In return, the page looks complete with one project |
 | Only finished projects are shown | Listing planned ones | The site looks smaller today, and nothing on it is a promise |
 | Content in typed files | A CMS or Markdown files | Every edit is a commit. A missing field fails the build |
 | The sentence moves by itself, with a Pause button | Only changing when tapped | Some movement next to text. It holds while you read, and stops once you choose |
-| The font is served from the site | Google Fonts | The font is a dependency to update. No visitor data goes to a third party |
+| The font is served from the site | Google Fonts | The font is a dependency to update. The font sends no visitor data to anyone |
 | The link preview is a saved picture | Drawing it in code on each build | If the headline changes, someone must replace the picture |
 | No automated tests beyond lint, types and build | Browser tests in CI | A broken pause or a layout slip is only caught by looking. The film makes this gap bigger |
 

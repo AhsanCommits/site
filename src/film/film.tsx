@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "@/content/projects";
 import { Begin } from "./begin";
+import { clip } from "./clip";
 import { Credits } from "./credits";
 import { edit } from "./cuts";
 import { music, type Music } from "./music";
@@ -14,6 +15,7 @@ export function Film() {
   const frame = useRef<HTMLDivElement>(null);
   const credits = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const monitor = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
   const name = useRef<HTMLDivElement>(null);
   const clock = useRef(0);
@@ -27,6 +29,7 @@ export function Film() {
   useEffect(() => {
     let gone = false;
     let stop: (() => void) | undefined;
+    let game: ReturnType<typeof clip> | undefined;
     (async () => {
       try {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) throw new Error("still");
@@ -34,6 +37,7 @@ export function Film() {
         await document.fonts.ready;
         if (gone) return;
         const cut = edit(innerWidth < 700);
+        game = clip(monitor.current!, cut.clip);
         let last = performance.now();
         let over = false;
         let y = 0;
@@ -50,6 +54,7 @@ export function Film() {
             last = time;
             track.current?.follow(clock.current, !held.current && rolled < 0.5);
             now = cut.at(clock.current);
+            game?.follow(clock.current, !held.current && rolled < 0.5);
             return { ...now, credits: rolled, paused: held.current && rolled === 0 };
           },
           (_, rolling) => {
@@ -102,6 +107,7 @@ export function Film() {
       touches.forEach((name) => removeEventListener(name, yours));
       gone = true;
       stop?.();
+      game?.close();
       track.current?.close();
       track.current = null;
     };
@@ -135,6 +141,7 @@ export function Film() {
       </noscript>
       <div className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${state === "loading" ? "opacity-0" : ""}`} />
+        <div ref={monitor} className="absolute left-1/2 -translate-1/2 opacity-0 transition-opacity duration-500" />
         {/* The wide cinema frame. The controls live in its bars. */}
         <div ref={frame} className="absolute inset-0 flex flex-col justify-between font-medium [--bar:max(3.75rem,calc((100svh-100vw/2.39)/2))] max-md:[--bar:4.5rem]">
           {state === "waiting" && <Begin onBegin={begin} />}

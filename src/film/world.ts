@@ -358,7 +358,8 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     camera.updateProjectionMatrix();
     uniforms.scale.value = (canvas.clientHeight * ratio) / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
     // A hand never holds quite still.
-    camera.position.set(x + Math.sin(seconds * 0.31) * 0.012, y + Math.sin(seconds * 0.23) * 0.01, z);
+    const hand = wanted.page === 2 ? 0 : 1;
+    camera.position.set(x + Math.sin(seconds * 0.31) * 0.012 * hand, y + Math.sin(seconds * 0.23) * 0.01 * hand, z);
     camera.lookAt(lx, ly, lz);
     camera.updateMatrixWorld();
     back.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);

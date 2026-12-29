@@ -1,13 +1,13 @@
 # How it is built
 
-Both pages are built into plain HTML ahead of time. There is no database, no API and no tracking.
+Both pages are built into plain HTML ahead of time. There is no database, no API and no tracking of our own. One scene of the film loads a clip from YouTube.
 
 - `/` is the film. It plays by itself, then the end credits hold the about text, the projects and the links.
 - `/simple` is the same person on one light page. One small part of it runs in the browser: the sentence at the top.
 
 ## The film
 
-Everything is drawn live with three.js. There is no video file.
+Everything is drawn live with three.js, except seven seconds of Rockstar's own Vice City trailer. It is a muted YouTube embed laid over the monitor in the picture, and a small drawn game shows until it plays or if it cannot.
 
 ```mermaid
 flowchart LR
