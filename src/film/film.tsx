@@ -17,6 +17,7 @@ export function Film() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const monitor = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
+  const year = useRef<HTMLParagraphElement>(null);
   const name = useRef<HTMLDivElement>(null);
   const clock = useRef(0);
   const held = useRef(true);
@@ -60,6 +61,8 @@ export function Film() {
           (_, rolling) => {
             line.current!.textContent = now.line ?? "";
             line.current!.style.opacity = String(now.shown * (1 - rolling));
+            year.current!.textContent = now.year ?? "";
+            year.current!.style.opacity = line.current!.style.opacity;
             const since = clock.current - cut.length;
             name.current!.style.opacity = String(Math.min(1, Math.max(0, since - 2.4)) * Math.max(0, 1 - rolling * 3));
             name.current!.inert = since < 2.6 || rolling > 0.3;
@@ -154,6 +157,7 @@ export function Film() {
               <Link href="/simple" className={`${button} flex items-center`}>Skip</Link>
             </div>
           </header>
+          <p ref={year} className="absolute top-[calc(var(--bar)+1rem)] left-5 text-[clamp(1.2rem,2.1vw,2.2rem)] font-medium tabular-nums [text-shadow:0_0_14px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:left-10" />
           <p ref={line} className="mt-auto text-[clamp(1.3rem,2.1vw,2.2rem)] font-medium px-5 pb-8 text-center leading-tight text-balance [text-shadow:0_0_28px_rgb(0_0_0/.9),0_0_10px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:pb-10" />
           <div className="h-(--bar) bg-black" />
         </div>
