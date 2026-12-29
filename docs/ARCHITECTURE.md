@@ -16,6 +16,7 @@ flowchart LR
   desk["film/desk.ts"] --> world
   music["public/night.m4a"] --> film
   score["film/score.ts<br/>writes the music"] -. recorded once .-> music
+  voice["The voice<br/>cloned and mixed on a laptop"] -. mixed once .-> music
   film -- "Skip, reduced motion, no 3D" --> simple["/simple"]
 ```
 

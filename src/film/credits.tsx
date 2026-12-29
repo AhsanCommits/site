@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { about, links } from "@/content/profile";
 import { projects } from "@/content/projects";
 import ahsan from "./ahsan.png";
+import { spoken } from "./spoken";
 
 const link = "underline underline-offset-4 hover:no-underline";
 
@@ -25,6 +26,14 @@ export function Credits({ ref }: { ref: Ref<HTMLElement> }) {
               <a href={p.demo} className={`font-bold ${link}`}>{p.name}</a>. {p.pitch} <a href={p.repo} className={link}>Read the code</a>
             </p>
           ))}
+        </div>
+        <h2 className="text-3xl font-bold tracking-tight">Voice</h2>
+        <div className="max-w-[60ch] text-lg leading-relaxed">
+          <p>Mine, cloned with AI on my own laptop.</p>
+          <details className="mt-2">
+            <summary className={`cursor-pointer py-2 ${link}`}>Read what it says</summary>
+            <div className="mt-3 grid gap-3">{spoken.map((s) => <p key={s}>{s}</p>)}</div>
+          </details>
         </div>
         <h2 className="text-3xl font-bold tracking-tight">Find me</h2>
         <ul className="flex flex-wrap gap-x-8 text-2xl font-medium">

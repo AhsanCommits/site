@@ -1,0 +1,23 @@
+/** What the voice says, scene by scene. It says more than the captions, so the credits print it too. */
+export const spoken = [
+  "My parents wanted a doctor in the family. So I took biology. Then I took it again.",
+  "But I grew up on Vice City. A keyboard already felt like home.",
+  "So in 2020, I chose computer science. Then COVID came, and sent us all home.",
+  "At home, I started learning the web. PHP was the hardest part.",
+  "For four years: my degree by day, the web by night. Then, my first job.",
+  "Then came December. The holidays were the only free time I had.",
+  "So I sat down at my desk, and I built.",
+  "I built it fast. But I built it properly. And it held.",
+  "Six months later, that work opened a door. No whiteboard test. They had already seen what I could do.",
+  "I was the only engineer. My team was five time zones away. The first month was lonely.",
+  "When I got stuck, they were asleep. So I learned to decide.",
+  "When something broke, it was mine to fix.",
+  "Undoing one release took thirty minutes, by hand.",
+  "So I built a way back. Now it takes about a minute.",
+  "Then came AI. I let it suggest. But I never let it decide. Plain code always has the last word.",
+  "And in November, they made me Lead Engineer. Head of MVP.",
+  "I built my own product too: Loudship. It drafts. You decide.",
+  "Then, an ERP for a distribution business. And more are on the way.",
+  "I started alone, at one desk, at night. Now, I lead a team.",
+  "I'm Ahsan. And I'm still building.",
+];
