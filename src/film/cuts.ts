@@ -9,14 +9,14 @@ const cuts = (phone: boolean): Shot[] => {
   const facing = [0, 1.15, phone ? 86 + innerHeight / innerWidth : 87.85, 0, 1.15, 86, 40];
   return [
     // Before: another life, a game, a closed world, a first page, four years.
-    { for: 8, from: [30, 1.8, 150, 0, 36, -30, 42], to: [18, 1.8, 138, 0, 40, -30, 42], state: { helix: [0.05, 1], lamp: [0, 0], wall: [0, 0] }, years: ["2016", "2018"], line: "My parents wanted a doctor, so I took biology. Twice.", fade: "in" },
+    { for: 8, from: [30, 1.8, 150, 0, 36, -30, 42], to: [18, 1.8, 138, 0, 40, -30, 42], state: { near: [-0.42, -0.36], helix: [0.05, 1], lamp: [0, 0], wall: [0, 0] }, years: ["2016", "2018"], line: "My parents wanted a doctor, so I took biology. Twice.", fade: "in" },
     { for: 7, from: facing, to: facing, state: { page: [2, 2], wall: [0, 0] }, years: ["Childhood"], line: "But I grew up on Vice City. A keyboard felt like home." },
     { for: 9, from: [150, 118, CITY + 330, 0, 40, CITY, 36], to: [118, 104, CITY + 280, 0, 40, CITY, 36], state: { awake: [1, 0] }, years: ["2020"], line: "I chose computer science. Then COVID sent us all home." },
     { for: 7, from: v([0.62, 1.3, 88.1, 0.12, 1.17, 86, 30], [-0.1, 1.35, 88.9, -0.16, 1.16, 86, 32]), to: v([0.52, 1.29, 87.8, 0.1, 1.17, 86, 30], [-0.1, 1.33, 88.6, -0.16, 1.18, 86, 32]), state: { type: [0.05, 1.05], page: [1, 1], wall: [0, 0] }, years: ["2020"], line: "At home, I learned to build for the web. The hardest part was PHP." },
-    { for: 7.5, from: [60, 34, 470, 0, 30, -40, 40], to: [48, 30, 430, 0, 30, -40, 40], state: { dawn: [1, 0], sun: [0.13, -0.06], lamp: [0, 1], wall: [0, 0] }, years: ["2020", "2021", "2022", "2023", "2024"], line: "Four years. The degree by day, the web by night. Then a first job.", fade: "out" },
+    { for: 7.5, from: [60, 34, 470, 0, 30, -40, 40], to: [48, 30, 430, 0, 30, -40, 40], state: { near: [0.62, 0.5], dawn: [1, 0], sun: [0.13, -0.06], lamp: [0, 1], wall: [0, 0] }, years: ["2020", "2021", "2022", "2023", "2024"], line: "Four years. The degree by day, the web by night. Then a first job.", fade: "out" },
     { for: 1 },
     // One lamp, in all that dark.
-    { for: 8, from: [120, 30, 440, -30, 14, -100, 38], to: [104, 27, 410, -30, 14, -100, 38], state: { wall: [0, 0] }, years: ["December 2024"], line: "The holidays were the only time I had.", fade: "in" },
+    { for: 8, from: [120, 30, 440, -30, 14, -100, 38], to: [104, 27, 410, -30, 14, -100, 38], state: { near: [-0.55, -0.45], wall: [0, 0] }, years: ["December 2024"], line: "The holidays were the only time I had.", fade: "in" },
     { for: 7, from: v([0.5, 1.3, 88.3, 0.02, 1.16, 86, 32], [0, 1.2, facing[2] + 0.35, 0, 1.17, 86, 40]), to: v([0.34, 1.28, 87.9, 0, 1.18, 86, 32], [0, 1.18, facing[2] + 0.05, 0, 1.17, 86, 40]), state: { type: [0.1, 0.98], wall: [0, 0] }, years: ["December 2024"], line: "So I built." },
     { for: 8.5, from: [0, 2.4, 91, 0, 3, 40, 40], to: [6, 30, 230, 42, 22, -100, 46], state: { type: [1.2, 1.3], wall: [0, 0] }, years: ["December 2024"], line: "Fast. And it held.", fade: "out" },
     { for: 1 },
@@ -30,12 +30,12 @@ const cuts = (phone: boolean): Shot[] => {
     { for: 7, from: [-12, 1.7, 172, 0, 38, -40, 44], to: [-9, 1.7, 160, 0, 38, -40, 44], state: { broken: [1.05, 0], core: [0.85, 0], type: [1.3, 1.3] }, line: "So I built a way back. Now it takes about a minute." },
     { for: 1 },
     // The model comes down, and stops above one small light.
-    { for: 10, from: [58, 1.6, 200, 2, 27, 60, 42], to: [52, 1.6, 190, 2, 25, 60, 42], state: { ball: [112, 50], ask: [0.2, 1], type: [1.3, 1.3] }, line: "Then came AI. I let it suggest. I never let it decide." },
+    { for: 10, from: [58, 1.6, 200, 2, 27, 60, 42], to: [52, 1.6, 190, 2, 25, 60, 42], state: { near: [-0.5, -0.42], ball: [112, 50], ask: [0.2, 1], type: [1.3, 1.3] }, line: "Then came AI. I let it suggest. I never let it decide." },
     // The climax: the wall gives way, and its light crosses the whole desert.
-    { for: 10, from: [0, 5, 250, 0, 40, -40, 44], to: [0, 26, 400, 0, 40, -40, 44], state: { slit: [0, 34], type: [1.3, 1.3] }, years: ["November 2025"], line: "Then they made me Lead Engineer. Head of MVP." },
+    { for: 10, from: [0, 5, 250, 0, 40, -40, 44], to: [0, 26, 400, 0, 40, -40, 44], state: { gust: [0, 1], slit: [0, 34], type: [1.3, 1.3] }, years: ["November 2025"], line: "Then they made me Lead Engineer. Head of MVP." },
     { for: 7, from: [-20, 1.8, 150, 1, 36, -40, 42], to: [-15, 1.8, 140, 1, 37, -40, 42], state: { screen: [0, 1.6], type: [1.3, 1.3] }, years: ["2026"], line: "My own product, Loudship, works the same way. It drafts. You decide." },
     // More desks light up in the dark, each one something being built.
-    { for: 8, from: [-70, 15, 250, 6, 6, 40, 42], to: [-60, 19, 268, 6, 6, 40, 42], state: { more: [0, 1.15], wall: [0, 0], type: [1.3, 1.3] }, years: ["2026"], line: "Then an ERP for a distribution business. More are on the way." },
+    { for: 8, from: [-70, 15, 250, 6, 6, 40, 42], to: [-60, 19, 268, 6, 6, 40, 42], state: { near: [0.55, 0.42], more: [0, 1.15], wall: [0, 0], type: [1.3, 1.3] }, years: ["2026"], line: "Then an ERP for a distribution business. More are on the way." },
     { for: 9, from: [0, 7, 250, 0, 32, -40, 34], to: [0, 14, 272, 0, 36, -40, 34], state: { risen: [0, 1], type: [1.3, 1.3] }, years: ["Today"], line: "I started alone. Now I lead a team.", fade: "out" },
     { for: 1.6 },
     // Morning.
@@ -70,7 +70,7 @@ export function edit(phone: boolean) {
       return {
         t: second,
         view,
-        state: Object.fromEntries(Object.entries(shot.state ?? {}).map(([key, keys]) => [key, mix(keys, key === "type" ? part : smooth(part))])),
+        state: Object.fromEntries(Object.entries(shot.state ?? {}).map(([key, keys]) => [key, mix(keys, key === "type" || key === "gust" ? part : smooth(part))])),
         black: Math.max(shot.fade === "in" ? 1 - age / 2.4 : 0, shot.fade === "out" ? 1 - (shot.for - age) / 1.1 : 0, 0),
         line: shot.line,
         year: shot.years?.[Math.floor(part * shot.years.length)],

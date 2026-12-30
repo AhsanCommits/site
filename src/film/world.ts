@@ -12,7 +12,7 @@ const SLAB = { w: 64, h: 118, d: 14, face: -40, cols: 14, rows: 24, deep: 2 };
 export const CITY = -3000;
 
 /** What a shot can set. Everything rests at 0. */
-export const REST = { type: 0, lamp: 1, slit: 0, broken: 0, core: 0, ball: 0, ask: 0, screen: 0, risen: 0, dawn: 0, sun: -0.06, helix: 0, awake: 0, page: 3, wall: 1, more: 0 };
+export const REST = { type: 0, lamp: 1, slit: 0, broken: 0, core: 0, ball: 0, ask: 0, screen: 0, risen: 0, dawn: 0, sun: -0.06, helix: 0, awake: 0, page: 3, wall: 1, more: 0, gust: 0, near: 0 };
 export type State = typeof REST;
 
 /** What to draw now. */
@@ -29,7 +29,7 @@ export type Now = {
 };
 
 const common = /* glsl */ `
-  uniform float time, lamp, slit, broken, core, ball, ask, screen, risen, dawn, sun, scale, helix, awake, wall, more; uniform vec3 ballAt;
+  uniform float time, lamp, slit, broken, core, ball, ask, screen, risen, dawn, sun, scale, helix, awake, wall, more, gust, near, thin, bar; uniform vec3 ballAt;
   varying vec3 at;
   const vec3 LAMP = vec3(-0.74, 1.62, ${DESK}.3), CORE = vec3(0.0, 56.0, ${SLAB.face - SLAB.d / 2}.0), WARM = vec3(1.0, 0.6, 0.27), EMBER = vec3(1.0, 0.24, 0.05);
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -103,7 +103,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.08, 9000);
   const state = Object.fromEntries(Object.entries(REST).map(([key, value]) => [key, { value }])) as Record<keyof State, { value: number }>;
-  const uniforms = { ...state, time: { value: 0 }, scale: { value: 1 }, ballAt: { value: new THREE.Vector3() }, picture: { value: new THREE.Texture() } };
+  const uniforms = { ...state, time: { value: 0 }, scale: { value: 1 }, thin: { value: 1 }, bar: { value: 0 }, ballAt: { value: new THREE.Vector3() }, picture: { value: new THREE.Texture() } };
   const stone = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => new THREE.ShaderMaterial({ uniforms, vertexShader: common + vertexShader, fragmentShader: common + fragmentShader, ...more });
 
   const dome = new THREE.Mesh(new THREE.SphereGeometry(8000, 48, 24), stone(vertex.replace("varying vec3 at;", ""), "void main() { vec3 d = normalize(at - cameraPosition); gl_FragColor = vec4(sky(d) + disc(d), 1.0); }", { side: THREE.BackSide, depthWrite: false }));
@@ -140,6 +140,8 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
         vec3 c = tone * lit(n);
         // The faces of the opening glow.
         c += vec3(1.0, 0.74, 0.45) * slit * 0.22 * step(0.9, abs(n.x)) * step(abs(rest.x), 0.2) * tone * 6.0;
+        // Their light also catches the front edge, or a far view would be too thin to draw.
+        c += vec3(1.0, 0.74, 0.45) * min(slit, 12.0) * 0.16 * step(0.9, n.z) * smoothstep(0.8, 0.0, abs(rest.x));
         // The slab becomes a screen.
         vec2 s = vec2(rest.x / 52.0 + 0.5, (rest.y - 56.0) / 32.32 + 0.5), edge = min(s, 1.0 - s);
         if (screen > 0.0 && rest.z > ${SLAB.face}.0 - 0.1 && min(edge.x, edge.y) > 0.0) {
@@ -241,30 +243,83 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
       tint = mix(WARM, vec3(0.75, 0.85, 1.0), 0.65 * (1.0 - position.z)) * smoothstep(0.0, 0.12, helix * 1.15 - position.x) * (0.3 + 0.9 * smoothstep(-55.0, -10.0, p.z)) * (0.7 + 0.3 * sin(time * 1.4 + seed * 80.0)); at = p; }`, `varying vec3 tint; ${spark}`, additive));
   people.frustumCulled = beacons.frustumCulled = life.frustumCulled = false;
 
-  // Light hanging in the air: the beam, the ember and the sun, marched through the fog.
-  const steps = phone ? 18 : 30;
+  // Grains floating close by, wherever the camera is. The nearest are large, soft and out of focus.
+  const grains = new THREE.BufferGeometry();
+  const loose = phone ? 420 : 900;
+  grains.setAttribute("position", new THREE.Float32BufferAttribute(Array.from({ length: loose * 3 }, Math.random), 3));
+  const dust = new THREE.Points(grains, stone(/* glsl */ `varying vec3 tint; void main() {
+      vec3 box = vec3(26.0, 9.0, 26.0), wind = vec3(0.75, 0.05, 0.3) * time * (0.6 + 0.8 * position.z);
+      vec3 p = position * box + wind + vec3(position.x * 14.0 - 7.0, 3.0, 70.0) * gust * (0.6 + 0.8 * position.y); p.y += sin(time * 0.5 + position.x * 60.0) * 0.25;
+      p = mod(p - cameraPosition + box * 0.5, box) - box * 0.5 + cameraPosition;
+      vec4 c = viewMatrix * vec4(p, 1.0); float far = max(-c.z, 0.01), size = (0.006 + 0.012 * position.y * position.y) * scale / far * (1.0 + 1.6 / far);
+      gl_Position = projectionMatrix * c; gl_PointSize = clamp(size, 1.6, 90.0);
+      vec3 l = LAMP - p; float facing = pow(max(dot(normalize(p - cameraPosition), sunward()), 0.0), 4.0);
+      tint = mix(vec3(0.05, 0.057, 0.068), vec3(1.0, 0.55, 0.24) * (0.12 + 0.9 * facing) * sunlit(p), dawn) + WARM * lamp * 0.5 / (dot(l, l) + 1.0) + vec3(1.0, 0.7, 0.4) * beam(p) * 0.4 + EMBER * core * 60.0 / (dot(CORE - p, CORE - p) + 160.0);
+      tint *= (1.0 + 3.0 * smoothstep(0.1, 0.3, gust)) * min(1.0, size * size / 4.0) * min(1.0, 16.0 / size) * smoothstep(0.35, 1.0, far) * smoothstep(13.0, 8.0, far); at = p; }`,
+    "varying vec3 tint; void main() { gl_FragColor = vec4(tint * smoothstep(1.0, 0.25, length(gl_PointCoord - 0.5) * 2.0), 1.0); }", additive));
+  dust.frustumCulled = false;
+  dust.renderOrder = 6;
+
+  // A crest right in front of the lens, too close to be sharp, with sand streaming off it. "near" is how high it stands: above 0 on the right, below 0 on the left.
+  const crest = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    stone(
+      "varying vec2 spot; void main() { spot = position.xy; at = cameraPosition; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      /* glsl */ `varying vec2 spot; void main() {
+        float x = spot.x * sign(near) + cameraPosition.x * 0.004, high = abs(near);
+        float edge = -1.0 + bar + high * (smoothstep(-0.75, 0.95, x) * 0.95 + 0.05 * noise(vec2(x * 2.2 + 3.0, 1.0)));
+        float over = spot.y - edge, solid = smoothstep(0.045, -0.055, over);
+        vec3 light = mix(vec3(0.050, 0.056, 0.066), vec3(0.62, 0.33, 0.16), dawn) + vec3(0.5, 0.36, 0.22) * min(slit * 0.05, 1.0);
+        vec3 body = light * (0.16 + 0.75 * exp(-abs(over + 0.02) * 16.0) + 0.1 * noise(vec2(x * 9.0, over * 30.0)));
+        // Torn off by the wind and carried over the edge.
+        float run = x * sign(near) * 2.6 - time * 0.9 * 1.0, off = noise(vec2(run + over * 3.0, over * 7.0)) * 0.6 + noise(vec2(run * 3.1, over * 19.0)) * 0.4;
+        float plume = smoothstep(0.38, 0.85, off) * exp(-max(over, 0.0) * 7.5) * smoothstep(0.08, 0.5, edge + 1.0 - bar) * (1.0 - solid) * 0.75;
+        gl_FragColor = vec4(body * solid + light * 1.15 * plume, solid + plume);
+      }`,
+      { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor },
+    ),
+  );
+  crest.frustumCulled = false;
+  crest.renderOrder = 7;
+
+  // Light hanging in the air: the beam, the ember and the sun, marched through the fog and the drifting dust.
+  const steps = phone ? 16 : 22;
   const air = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     stone(
       "uniform mat4 back; void main() { vec4 w = back * vec4(position.xy, 1.0, 1.0); at = w.xyz / w.w; gl_Position = vec4(position.xy, 0.0, 1.0); }",
       /* glsl */ `void main() {
-        vec3 o = cameraPosition, d = normalize(at - o), sum = vec3(0.0); float reach = 420.0;
+        vec3 o = cameraPosition, d = normalize(at - o), sum = vec3(0.0), blown = vec3(0.0); float reach = 420.0, clear = 1.0;
         if (d.y < 0.0) reach = min(reach, -o.y / d.y);
         float s = (${SLAB.face}.0 - o.z) / d.z; vec3 q = o + d * s;
         if (wall > 0.5 && s > 0.0 && broken < 0.02 && abs(q.x) < ${SLAB.w / 2}.0 && abs(q.x) > slit * 0.5 && q.y < ${SLAB.h}.0) reach = min(reach, s);
         vec3 v = o - ballAt; float b = dot(v, d), e = b * b - dot(v, v) + 1444.0;
         if (ball > 0.0 && e > 0.0 && -b - sqrt(e) > 0.0) reach = min(reach, -b - sqrt(e));
-        float each = reach / ${steps}.0, turn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + time) * 43758.5453);
+        float all = reach / ${steps}.0, turn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + time) * 43758.5453);
         float facing = pow(max(dot(d, sunward()), 0.0), 5.0);
         for (int i = 0; i < ${steps}; i++) {
-          vec3 p = o + d * (float(i) + turn) * each;
+          // Closer steps near the camera, where the dust has more shape.
+          float t = (float(i) + turn) / ${steps}.0, each = all * 2.0 * t; vec3 p = o + d * reach * t * t;
           float thick = exp(-p.y / 42.0) * (0.45 + 1.1 * noise(p.xz * 0.035 + vec2(time * 0.05, p.y * 0.05)));
-          vec3 a = CORE - p;
-          sum += thick * (vec3(1.0, 0.70, 0.40) * beam(p) * 1.5 / (1.0 + slit * 0.12) + vec3(1.0, 0.46, 0.17) * dawn * sunlit(p) * facing * 0.3 + EMBER * core * 420.0 / (dot(a, a) + 160.0));
+          vec3 a = CORE - p, l = LAMP - p;
+          // Banks of dust, low over the sand, moved by the same wind. There are none high up, which saves most of the work.
+          if (thin > 0.0 && p.y < 45.0) {
+          vec2 w = p.xz - vec2(4.6, 1.8) * time - vec2(0.0, 150.0) * gust;
+          float shape = noise(w * vec2(0.013, 0.024)) * 0.62 + noise(w * vec2(0.05, 0.085) + p.y * 0.12) * 0.38;
+          // The wave that the light throws out of the open wall: a front that runs over the desert.
+          float front = (p.z - ${SLAB.face}.0) - gust * 560.0, wave = gust > 0.0 ? smoothstep(26.0, -10.0, front) * smoothstep(-330.0, -20.0, front) * smoothstep(1.0, 0.72, gust) : 0.0;
+          float tall = 4.0 + 11.0 * shape + 7.0 * wave;
+          float bank = thin * (smoothstep(0.47, 0.72, shape + wave * 0.05) * (0.85 + 1.1 * wave) + 0.02) * exp(-max(p.y, 0.0) / tall);
+          float hidden = 1.0 - exp(-bank * each * 0.017);
+          blown += clear * hidden * (mix(vec3(0.056, 0.062, 0.073), vec3(0.50, 0.30, 0.165) * (0.42 + 1.3 * facing) * (0.3 + 0.7 * sunlit(p)), dawn) + WARM * lamp * 3.0 / (dot(l, l) + 14.0) + vec3(1.0, 0.70, 0.40) * beam(p) * 0.2 + EMBER * core * 90.0 / (dot(a, a) + 160.0));
+          clear *= 1.0 - hidden;
+          }
+          sum += each * thick * (vec3(1.0, 0.70, 0.40) * beam(p) * 1.5 / (1.0 + slit * 0.12) + vec3(1.0, 0.46, 0.17) * dawn * sunlit(p) * facing * 0.3 + EMBER * core * 420.0 / (dot(a, a) + 160.0));
         }
-        gl_FragColor = vec4(sum * each * 0.0034, 1.0);
+        gl_FragColor = vec4(sum * 0.0034 + blown, 1.0 - clear);
       }`,
-      { ...additive, depthTest: false },
+      // Its light is added, and its dust also hides what is behind it.
+      { ...additive, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor },
     ),
   );
   const back = new THREE.Matrix4();
@@ -301,7 +356,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
         vec3 c = vec3(1.0, 0.84, 0.68) * tone * lit(n);
         // Loose sand blowing low over the ground.
         float wind = noise(vec2(dot(p, vec2(0.62, -0.78)) * 0.16, dot(p, vec2(0.78, 0.62)) * 0.012 - time * 0.22));
-        c += mix(vec3(0.018, 0.021, 0.026), vec3(0.16, 0.08, 0.035), dawn) * smoothstep(0.62, 0.95, wind) * smoothstep(20.0, 160.0, far);
+        c += mix(vec3(0.018, 0.021, 0.026), vec3(0.16, 0.08, 0.035), dawn) * smoothstep(0.55, 0.95, wind) * smoothstep(3.0, 60.0, far) * 1.6 * thin;
         gl_FragColor = vec4(fogged(c), 1.0);
       }`,
       { side: THREE.DoubleSide },
@@ -310,7 +365,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   floor.frustumCulled = false;
 
   const start = desk();
-  scene.add(slab, towers, home, ball, people, beacons, life, air, floor, start.group, ...start.lights);
+  scene.add(slab, towers, home, ball, people, beacons, life, air, dust, crest, floor, start.group, ...start.lights);
   // A little cold sky for the desk's metal to reflect.
   const room = new THREE.Scene();
   room.background = new THREE.Color("#0b0e12");
@@ -339,11 +394,14 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const film = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, black: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, black: { value: 0 }, day: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float time, black; varying vec2 vUv; void main() {
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float time, black, day; varying vec2 vUv; void main() {
       vec2 q = vUv - 0.5; float g = fract(sin(dot(gl_FragCoord.xy + fract(time) * 91.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-      gl_FragColor = vec4((texture2D(tDiffuse, vUv).rgb * (1.0 - 0.7 * dot(q, q)) + g * 0.05) * (1.0 - black), 1.0); }`,
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      // Daylight through dust: paler, and nothing in it is quite black.
+      c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.91), c, 0.58) * 0.93 + vec3(0.045, 0.036, 0.028), day);
+      gl_FragColor = vec4((c * (1.0 - 0.7 * dot(q, q)) + g * 0.05) * (1.0 - black), 1.0); }`,
   });
   composer.addPass(film);
 
@@ -357,6 +415,8 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     composer.setPixelRatio(ratio);
     composer.setSize(w, h);
     camera.aspect = w / h;
+    // The black bars of the frame, which cover the bottom of the picture.
+    uniforms.bar.value = (2 * (innerWidth < 768 ? 72 : Math.max(60, (h - w / 2.39) / 2))) / h;
   }
   fit();
   const resized = new ResizeObserver(fit);
@@ -366,6 +426,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     const wanted: State = { ...REST, ...now.state };
     for (const key of Object.keys(REST) as (keyof State)[]) state[key].value = wanted[key];
     uniforms.time.value = film.uniforms.time.value = seconds;
+    film.uniforms.day.value = wanted.dawn;
     film.uniforms.black.value = Math.max(now.black ?? 0, 0.8 * now.credits);
     const [x, y, z, lx, ly, lz, fov] = now.view ?? [0, 3, 300, 0, 40, 0, 30];
     camera.fov = fov;
@@ -387,7 +448,13 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     ball.position.set(0, wanted.ball, DESK - 26);
     uniforms.ballAt.value.copy(ball.position);
     people.visible = wanted.risen > 0;
-    air.visible = wanted.slit + wanted.core + wanted.dawn > 0;
+    crest.visible = !inCity && wanted.near !== 0;
+    // Lower on a tall screen, where it would hide the sun and the lamp.
+    state.near.value = wanted.near * Math.min(1, camera.aspect / 1.35);
+    // No clouds between the eye and the monitor.
+    uniforms.thin.value = THREE.MathUtils.smoothstep(Math.hypot(x, z - DESK), 5, 40);
+    air.visible = !inCity && uniforms.thin.value > 0;
+    dust.visible = !inCity && wanted.page !== 2;
     start.group.visible = !inCity && !life.visible && Math.hypot(x, z - DESK) < 260;
     start.update(wanted.type, seconds, wanted.lamp * 9, wanted.page);
     composer.render(dt);
