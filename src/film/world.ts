@@ -464,6 +464,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   let raf = 0;
   let rolled = 0;
   let pace = 1 / 60;
+  let check = last + 1500;
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -473,14 +474,18 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     if (current.paused && !resizedNow && rolled === 0) return;
     resizedNow = false;
     rolled = current.credits;
-    draw(current, now / 1000, dt);
     // The first guess can be wrong, as a graphics chip changes speed. If the picture falls behind, make it a little softer.
-    pace += (dt - pace) * 0.03;
-    if (pace > 0.0185 && ratio > 0.6) {
-      ratio = Math.max(0.6, ratio * 0.88);
-      pace = 1 / 60;
-      fit();
+    // A device that saves power also shows fewer pictures, however fast they are drawn, so it only counts when the drawing itself fills most of that time.
+    pace += (dt - pace) * 0.05;
+    if (pace > 0.0185 && ratio > 0.6 && now > check) {
+      const slow = Math.min(timed(), timed()) > pace * 800;
+      if (slow) {
+        ratio = Math.max(0.6, ratio * 0.88);
+        fit();
+      }
+      check = now + (slow ? 1500 : 6000);
     }
+    draw(current, now / 1000, dt);
     onFrame(current.t, current.credits);
   }
   // Draw everything once while the picture is hidden, then time the heaviest view and pick the sharpness this machine can keep.
