@@ -463,6 +463,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   let last = performance.now();
   let raf = 0;
   let rolled = 0;
+  let pace = 1 / 60;
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -473,13 +474,21 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
     resizedNow = false;
     rolled = current.credits;
     draw(current, now / 1000, dt);
+    // The first guess can be wrong, as a graphics chip changes speed. If the picture falls behind, make it a little softer.
+    pace += (dt - pace) * 0.03;
+    if (pace > 0.0185 && ratio > 0.6) {
+      ratio = Math.max(0.6, ratio * 0.88);
+      pace = 1 / 60;
+      fit();
+    }
     onFrame(current.t, current.credits);
   }
   // Draw everything once while the picture is hidden, then time the heaviest view and pick the sharpness this machine can keep.
   const busy = { t: 0, credits: 0, view: [0, 3, 200, 0, 50, -40, 40] };
   draw({ ...busy, view: [0, 60, CITY + 300, 0, 40, CITY, 40] }, 0, 0);
   draw({ ...busy, state: { helix: 1 } }, 0, 0);
-  const heavy: Now = { ...busy, state: { broken: 1, core: 1, ball: 80, ask: 1, risen: 1, dawn: 0.5, slit: 4, screen: 1 } };
+  // Low over the sand, where every ray meets dust.
+  const heavy: Now = { ...busy, view: [60, 34, 470, 0, 12, -40, 48], state: { broken: 1, core: 1, ball: 80, ask: 1, risen: 1, dawn: 0.5, slit: 4, screen: 1, near: 0.6 } };
   const pixel = new Uint8Array(4);
   const context = renderer.getContext();
   const timed = () => {
@@ -491,7 +500,7 @@ export function play(canvas: HTMLCanvasElement, picture: string, read: () => Now
   timed();
   const cost = [timed(), timed(), timed(), timed(), timed()].sort((a, b) => a - b)[2];
   if (cost > 13) {
-    ratio = Math.max(0.8, ratio * Math.sqrt(13 / cost));
+    ratio = Math.max(0.6, ratio * Math.sqrt(13 / cost));
     fit();
     timed();
   }
