@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Clip } from "@/components/clip";
 import { Sentence } from "@/components/sentence";
 import { about, links, posts } from "@/content/profile";
 import { erp, projects } from "@/content/projects";
@@ -46,7 +47,7 @@ export default function Home() {
           <h2 className={heading}>Ahsan commits in public</h2>
           {projects.map((project) => (
             <article key={project.name} className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-[2fr_1fr] lg:gap-14">
-              <Image src={project.image} alt={project.imageAlt} sizes="(min-width: 1024px) 65vw, 100vw" className="w-full" />
+              <Clip {...project.clip} name={project.name} />
               <div className="self-end">
                 <h3 className="text-4xl font-bold tracking-tight">{project.name}</h3>
                 <p className="mt-3 max-w-[36ch] text-xl leading-snug">{project.pitch}</p>
@@ -65,7 +66,7 @@ export default function Home() {
           <h2 className={`mt-20 md:mt-32 ${heading}`}>Built for distributors</h2>
           <article className="mt-10 md:mt-14">
             <div className="grid gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
-              <Image {...erp.credit} alt={erp.credit.alt} sizes="(min-width: 1024px) 65vw, 100vw" className="w-full" />
+              <Clip {...erp.clip} name={erp.name} />
               <div className="self-end">
                 <h3 className="text-4xl font-bold tracking-tight">{erp.name}</h3>
                 <p className="mt-3 max-w-[36ch] text-xl leading-snug">{erp.pitch}</p>
