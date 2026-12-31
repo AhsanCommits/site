@@ -8,7 +8,7 @@
 | The game clip is embedded from YouTube's no-cookie address | Copying the footage into the site | YouTube learns that someone watched the film, and Rockstar can take the clip away. The footage is theirs, so it stays with them |
 | The voice is an AI clone of Ahsan's own, made on his laptop from his recordings | His recordings as they were, or a stock voice | It is not a real performance, so the credits say so and print every word. The recordings stay off the repo |
 | The home page is built around one sentence, "Ahsan commits…" | A grid of project cards | Projects come second. In return, the page looks complete with one project |
-| Only finished projects get a card | Listing planned ones | The site looks smaller today, and nothing on it is a promise. The ERP is shown apart, and says it is still being built |
+| Only finished projects are shown | Listing planned ones | The site looks smaller today, and nothing on it is a promise |
 | Content in typed files | A CMS or Markdown files | Every edit is a commit. A missing field fails the build |
 | The sentence moves by itself, with a Pause button | Only changing when tapped | Some movement next to text. It holds while you read, and stops once you choose |
 | The font is served from the site | Google Fonts | The font is a dependency to update. The font sends no visitor data to anyone |

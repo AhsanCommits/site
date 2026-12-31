@@ -62,7 +62,7 @@ export default function Home() {
             </article>
           ))}
 
-          <h2 className={`mt-20 md:mt-32 ${heading}`}>And one still being built</h2>
+          <h2 className={`mt-20 md:mt-32 ${heading}`}>Built for distributors</h2>
           <article className="mt-10 md:mt-14">
             <div className="grid gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
               <Image {...erp.credit} alt={erp.credit.alt} sizes="(min-width: 1024px) 65vw, 100vw" className="w-full" />

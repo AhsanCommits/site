@@ -25,7 +25,7 @@ export const projects: Project[] = [
   },
 ];
 
-/** A case study, not a card: it is still being built and has no public code or demo. Every name and amount in its pictures is made up. */
+/** A case study without links. Every name and amount in its pictures is made up. */
 export const erp = {
   name: "Distribution ERP",
   pitch: "A distributor sells to many small shops on credit. This keeps track of who owes what, and how late they are.",
