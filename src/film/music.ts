@@ -1,6 +1,6 @@
 export type Music = ReturnType<typeof music>;
 
-/** Plays the recorded score in step with the film's own clock, through pauses, restarts and slow frames. */
+/** Plays the recorded score. While it plays it leads and the picture follows, because an eye forgives a skipped frame and an ear does not forgive a broken word. */
 export function music() {
   const audio = new Audio("/night.m4a");
   let live = false;
@@ -13,13 +13,28 @@ export function music() {
       await audio.play();
       live = true;
     },
-    /** The picture waits while more music is on its way. */
-    ready: () => !live || audio.readyState > 2,
-    follow(clock: number, running: boolean) {
-      if (!live) return;
-      if (!running || clock >= audio.duration) return audio.pause();
-      if (!audio.seeking && Math.abs(audio.currentTime - clock) > 0.15) audio.currentTime = clock;
-      if (audio.paused) audio.play().catch(() => {});
+    /** Takes the film's second and gives back the one to show. The sound only moves when it starts again after a pause. */
+    follow(clock: number, passed: number, running: boolean) {
+      const next = running ? clock + passed : clock;
+      if (!live) return next;
+      if (!running || audio.ended || next >= audio.duration) {
+        audio.pause();
+        return next;
+      }
+      if (audio.paused) {
+        if (Math.abs(audio.currentTime - clock) > 0.15) audio.currentTime = clock;
+        audio.play().catch(() => {});
+        return next;
+      }
+      const ahead = audio.currentTime - next;
+      // The picture skips forward after a slow moment, and waits while more sound is on its way.
+      if (ahead > 0.3) return audio.currentTime;
+      if (ahead < -0.3) return clock;
+      return next + ahead * 0.05;
+    },
+    restart() {
+      audio.pause();
+      audio.currentTime = 0;
     },
     mute(quiet: boolean) {
       audio.muted = quiet;

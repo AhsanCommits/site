@@ -20,7 +20,7 @@ flowchart LR
   film -- "Skip, reduced motion, no 3D" --> home["/"]
 ```
 
-The film has one clock. The picture asks `cuts.ts` what to show at that second, and the music is moved to match if the two drift more than 0.15 seconds apart. Pausing, hiding the tab or scrolling to the credits stops the clock. Eight seconds into the last shot, the credits roll by themselves. Scrolling holds them for three seconds; a click, a tap or a key stops them.
+The film has one clock. The picture asks `cuts.ts` what to show at that second. While the sound plays, it leads: the picture catches up or waits, and the sound is never moved, so a slow phone skips pictures instead of breaking words. Pausing, hiding the tab or scrolling to the credits stops the clock. Eight seconds into the last shot, the credits roll by themselves. Scrolling holds them for three seconds; a click, a tap or a key stops them.
 
 Browsers block sound until the first click. The click on "Watch my story" counts, so the film starts at once. Someone who opens `/story` directly gets a Begin button where sound is refused.
 

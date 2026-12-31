@@ -52,11 +52,12 @@ export function Film() {
             const time = performance.now();
             const rolled = Math.min(1, Math.max(0, 1 - credits.current!.getBoundingClientRect().top / canvas.current!.clientHeight));
             // The film waits while it is paused, in a hidden tab or scrolled away.
-            if (!held.current && rolled < 0.5 && (track.current?.ready() ?? true)) clock.current += Math.min(0.1, (time - last) / 1000);
+            const running = !held.current && rolled < 0.5;
+            const passed = Math.min(0.1, (time - last) / 1000);
             last = time;
-            track.current?.follow(clock.current, !held.current && rolled < 0.5);
+            clock.current = track.current?.follow(clock.current, passed, running) ?? (running ? clock.current + passed : clock.current);
             now = cut.at(clock.current);
-            game?.follow(clock.current, !held.current && rolled < 0.5, rolled);
+            game?.follow(clock.current, running, rolled);
             return { ...now, credits: rolled, paused: held.current && rolled === 0 };
           },
           (_, rolling) => {
@@ -127,8 +128,8 @@ export function Film() {
   }
   function begin() {
     // If the music cannot load, the picture goes on without it.
-    track.current?.start().catch(() => setSound("off"));
     again();
+    track.current?.start().catch(() => setSound("off"));
     setState("playing");
   }
   function mute() {
@@ -136,6 +137,7 @@ export function Film() {
     setSound(sound === "on" ? "muted" : "on");
   }
   function again() {
+    track.current?.restart();
     clock.current = 0;
     held.current = false;
     roll.current = "ready";
