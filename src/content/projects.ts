@@ -24,7 +24,7 @@ export const projects: Project[] = [
       poster: "/projects/loudship.webp",
       width: 1440,
       height: 900,
-      label: "Loudship at work: a release is picked, its post draft appears, the tone changes to story-led, and the draft is copied",
+      label: "The sample on Loudship’s page: a release is picked, its post draft appears, the tone changes to story-led, and the draft is copied",
     },
     demo: "https://loudship.vercel.app",
     repo: "https://github.com/AhsanCommits/loudship",
