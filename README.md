@@ -32,7 +32,7 @@ Then open http://localhost:3106.
 | To change | Edit |
 |---|---|
 | The film's words and shots | `src/film/cuts.ts`. If the lengths change, record the music again (see `src/film/score.ts`) and mix the voice back in. Its words are in `src/film/spoken.ts` |
-| A project card | Add an entry to `src/content/projects.ts` and its picture to `public/projects` |
+| A project card | Add an entry to `src/content/projects.ts` and its picture and clip to `public/projects` |
 | The sentence, the about text or the links | `src/content/profile.ts` |
 | Writing | Add a post to `posts` in `src/content/profile.ts`. The section shows once there is one |
 | The link preview picture | Replace `src/app/opengraph-image.png` (1200 by 630) and its `.alt.txt` |

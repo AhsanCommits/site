@@ -2,7 +2,7 @@
 
 Both pages are built into plain HTML ahead of time. There is no database, no API and no tracking of our own. One scene of the film loads a clip from YouTube.
 
-- `/` is the home page, light and fast. One small part of it runs in the browser: the sentence at the top.
+- `/` is the home page, light and fast. Two small parts of it run in the browser: the sentence at the top, and the project clips, which load and play only while they are on screen.
 - `/story` is the film. It plays by itself, then the end credits hold the about text, the projects and the links.
 
 ## The film

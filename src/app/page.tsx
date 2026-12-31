@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Clip } from "@/components/clip";
 import { Sentence } from "@/components/sentence";
 import { about, links, posts } from "@/content/profile";
-import { projects } from "@/content/projects";
+import { erp, projects } from "@/content/projects";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -46,7 +47,7 @@ export default function Home() {
           <h2 className={heading}>Ahsan commits in public</h2>
           {projects.map((project) => (
             <article key={project.name} className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-[2fr_1fr] lg:gap-14">
-              <Image src={project.image} alt={project.imageAlt} sizes="(min-width: 1024px) 65vw, 100vw" className="w-full" />
+              <Clip {...project.clip} name={project.name} />
               <div className="self-end">
                 <h3 className="text-4xl font-bold tracking-tight">{project.name}</h3>
                 <p className="mt-3 max-w-[36ch] text-xl leading-snug">{project.pitch}</p>
@@ -61,6 +62,27 @@ export default function Home() {
               </div>
             </article>
           ))}
+
+          <h2 className={`mt-20 md:mt-32 ${heading}`}>Built for distributors</h2>
+          <article className="mt-10 md:mt-14">
+            <div className="grid gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
+              <Clip {...erp.clip} name={erp.name} />
+              <div className="self-end">
+                <h3 className="text-4xl font-bold tracking-tight">{erp.name}</h3>
+                <p className="mt-3 max-w-[36ch] text-xl leading-snug">{erp.pitch}</p>
+                {erp.story.map((paragraph) => (
+                  <p key={paragraph} className="mt-4 max-w-[48ch]">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+            {/* Shares of the width that make both pictures equally tall. */}
+            <div className="mt-8 grid gap-8 md:grid-cols-[1fr_0.289fr] lg:mt-14">
+              <Image {...erp.late} alt={erp.late.alt} sizes="(min-width: 768px) 75vw, 100vw" className="w-full" />
+              <Image {...erp.phone} alt={erp.phone.alt} sizes="(min-width: 768px) 22vw, 260px" className="w-full max-md:max-w-[260px]" />
+            </div>
+          </article>
         </section>
 
         {posts.length > 0 && (
