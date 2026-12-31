@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/AhsanCommits/site/actions/workflows/ci.yml/badge.svg)](https://github.com/AhsanCommits/site/actions/workflows/ci.yml)
 
-The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI. The home page is a short film drawn live in the browser, and a simple page sits behind Skip. Built with Next.js, TypeScript, Tailwind and three.js.
+The personal site of Ahsan Raza, Lead Engineer working on full-stack and AI. A light home page, and a short film of my story drawn live in the browser at `/story`. Built with Next.js, TypeScript, Tailwind and three.js.
 
 **Live at [ahsancommits.vercel.app](https://ahsancommits.vercel.app).** Every merge to `main` goes live.
 

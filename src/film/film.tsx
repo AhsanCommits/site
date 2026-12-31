@@ -10,7 +10,7 @@ import { Credits } from "./credits";
 import { edit } from "./cuts";
 import { music, type Music } from "./music";
 
-/** The film plays by itself, in step with its music. Skip, reduced motion and a missing 3D chip all lead to the simple page. */
+/** The film plays by itself, in step with its music. Skip, reduced motion and a missing 3D chip all lead to the home page. */
 export function Film() {
   const frame = useRef<HTMLDivElement>(null);
   const credits = useRef<HTMLElement>(null);
@@ -96,8 +96,8 @@ export function Film() {
         held.current = false;
         setState("playing");
       } catch {
-        // No motion wanted, or no 3D here: the simple page says it all.
-        if (!gone) router.replace("/simple");
+        // No motion wanted, or no 3D here: the home page says it all.
+        if (!gone) router.replace("/");
       }
     })();
     // Scrolling holds the credits for a moment. A click, a tap or a key stops them.
@@ -145,7 +145,7 @@ export function Film() {
   return (
     <main className="relative bg-[#040506] text-[#f1f2f2]">
       <noscript>
-        <a href="/simple" className="block px-5 py-4 underline">This film needs JavaScript. Open the simple page instead.</a>
+        <Link href="/" className="block px-5 py-4 underline">This film needs JavaScript. Open the home page instead.</Link>
       </noscript>
       <div className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${state === "loading" ? "opacity-0" : ""}`} />
@@ -158,7 +158,7 @@ export function Film() {
               {sound !== "off" && state !== "loading" && state !== "waiting" && <button type="button" onClick={mute} className={button}>{sound === "on" ? "Mute" : "Unmute"}</button>}
               {(state === "playing" || state === "paused") && <button type="button" onClick={toggle} className={button}>{state === "paused" ? "Play" : "Pause"}</button>}
               {state === "over" && <button type="button" onClick={again} className={button}>Watch again</button>}
-              <Link href="/simple" className={`${button} flex items-center`}>Skip</Link>
+              <Link href="/" className={`${button} flex items-center`}>Skip</Link>
             </div>
           </header>
           <p ref={year} className="absolute top-[calc(var(--bar)+1rem)] right-5 text-[clamp(1.2rem,2.1vw,2.2rem)] font-medium tabular-nums [text-shadow:0_0_14px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:right-10" />
@@ -176,11 +176,12 @@ export function Film() {
       <div aria-hidden className="h-[10svh]" />
       <Credits ref={credits} />
       {/* After the credits: one more scene. */}
-      <section aria-label="After the credits" className="relative z-10 flex min-h-svh items-center justify-center bg-black px-5">
+      <section aria-label="After the credits" className="relative z-10 flex min-h-svh flex-col items-center justify-center gap-10 bg-black px-5">
         <p className="font-mono text-[clamp(1.1rem,2.6vw,2.4rem)]">
           <span className="text-[#ff6a2b]">$ </span>git checkout -b next
           <span aria-hidden className="ml-[0.15em] inline-block h-[1em] w-[0.55em] translate-y-[0.15em] bg-current motion-safe:animate-[blink_1.1s_steps(1)_infinite]" />
         </p>
+        <Link href="/" className={`${button} flex items-center text-xl font-medium`}>Back to the home page</Link>
       </section>
     </main>
   );
