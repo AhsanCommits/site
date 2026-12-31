@@ -4,9 +4,10 @@ import { CITY, type Now, type State } from "./world";
 type Shot = { for: number; from?: number[]; to?: number[]; state?: Partial<Record<keyof State, [number, number]>>; /** Shown in the corner, one after another. */ years?: string[]; line?: string; fade?: "in" | "out" };
 
 const cuts = (phone: boolean): Shot[] => {
-  const v = (wide: number[], tall: number[]) => (phone ? tall : wide);
-  // Straight at the monitor. On a phone it fills the width, or a clip on it would be too small to play.
-  const facing = [0, 1.15, phone ? 86 + innerHeight / innerWidth : 87.85, 0, 1.15, 86, 40];
+  const v = (wide: number[], narrow: number[]) => (phone ? narrow : wide);
+  // Straight at the monitor. On a phone it fills the width, or a clip on it would be too small to play. Everywhere else it fits between the black bars, whatever the shape of the screen.
+  const seen = Math.min(innerHeight - (innerWidth < 768 ? 144 : 120), innerWidth / 2.39);
+  const facing = [0, 1.15, 86 + (phone ? innerHeight / innerWidth : (1.233 * innerHeight) / seen), 0, 1.15, 86, 40];
   return [
     // Before: another life, a game, a closed world, a first page, four years.
     { for: 8, from: [30, 1.8, 150, 0, 36, -30, 42], to: [18, 1.8, 138, 0, 40, -30, 42], state: { near: [-0.42, -0.36], helix: [0.05, 1], lamp: [0, 0], wall: [0, 0] }, years: ["2016", "2018"], line: "My parents wanted a doctor, so I took biology. Twice.", fade: "in" },

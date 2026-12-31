@@ -38,7 +38,7 @@ export function Film() {
         const { play } = await import("./world");
         await document.fonts.ready;
         if (gone) return;
-        const cut = edit(innerWidth < 700);
+        const cut = edit(innerWidth < 700 && innerHeight > innerWidth);
         game = clip(monitor.current!, cut.clip);
         let last = performance.now();
         let over = false;
@@ -164,7 +164,7 @@ export function Film() {
             </div>
           </header>
           <p ref={year} className="absolute top-[calc(var(--bar)+1rem)] right-5 text-[clamp(1.2rem,2.1vw,2.2rem)] font-medium tabular-nums [text-shadow:0_0_14px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:right-10" />
-          <p ref={line} className="mt-auto text-[clamp(1.3rem,2.1vw,2.2rem)] font-medium px-5 pb-8 text-center leading-tight text-balance [text-shadow:0_0_28px_rgb(0_0_0/.9),0_0_10px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:pb-10" />
+          <p ref={line} className="mt-auto text-[clamp(1.3rem,2.1vw,2.2rem)] font-medium px-5 pb-8 [@media(max-height:500px)]:pb-1! text-center leading-tight text-balance [text-shadow:0_0_28px_rgb(0_0_0/.9),0_0_10px_rgb(0_0_0/.9),0_0_4px_rgb(0_0_0/.8)] md:pb-10" />
           <div className="h-(--bar) bg-black" />
         </div>
         <div ref={name} style={{ opacity: 0 }} className="absolute inset-x-5 bottom-[calc(max(3.75rem,(100svh-100vw/2.39)/2)+2rem)] text-center">

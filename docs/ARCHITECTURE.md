@@ -7,7 +7,7 @@ Both pages are built into plain HTML ahead of time. There is no database, no API
 
 ## The film
 
-Everything is drawn live with three.js, except seven seconds of Rockstar's own Vice City trailer. It is a muted YouTube embed laid over the monitor in the picture, and a small drawn game shows until it plays or if it cannot.
+Everything is drawn live with three.js, except seven seconds of Rockstar's own Vice City trailer. It is a muted YouTube embed laid over the monitor in the picture. It loads when the film opens and waits for its scene. Where YouTube is blocked, the monitor stays dark.
 
 ```mermaid
 flowchart LR

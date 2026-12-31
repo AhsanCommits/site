@@ -160,34 +160,19 @@ export function desk() {
     page.needsUpdate = true;
   }
 
-  // A small game of our own, in fat pixels: a square runs and jumps over blocks.
-  function game(time: number) {
-    const tick = Math.floor(time * 14);
-    if (shown === `game${tick}`) return;
-    shown = `game${tick}`;
-    const box = (color: string, x: number, y: number, w: number, h: number) => {
-      ink.fillStyle = color;
-      ink.fillRect(x * 32, y * 32, w * 32, h * 32);
-    };
-    const way = tick * 0.5;
-    box("#1b1430", 0, 0, 48, 28);
-    box("#ffb36b", 34, 4, 5, 5);
-    for (let i = 0; i < 9; i++) box("#3a2458", Math.round(i * 7 - ((way * 0.3) % 7)), 16 - ((i + Math.floor((way * 0.3) / 7)) % 3) * 2, 5, 12);
-    box("#d6004b", 0, 23, 48, 1);
-    box("#4a1238", 0, 24, 48, 4);
-    // One block every 16 steps; the jump is timed so it always clears.
-    const near = 16 - (way % 16);
-    for (let i = 0; i < 4; i++) box("#ffd9a0", Math.round(near + i * 16 - 6), 21, 2, 2);
-    const up = Math.max(0, 1 - ((near - 16 + (near < 8 ? 16 : 0) - 0) / 5) ** 2);
-    box("#f6f1ef", 9, Math.round(21 - up * 6), 2, 2);
-    for (let i = 0; i < 4; i++) box("#ff4a83", 3 + i * 3, 2, 2, 2);
+  // Dark glass, for the clip that lies over it.
+  function off() {
+    if (shown === "off") return;
+    shown = "off";
+    ink.fillStyle = "#0b090c";
+    ink.fillRect(0, 0, 1536, 896);
     page.needsUpdate = true;
   }
 
   return {
     group,
     lights: [lamp, lamp.target, screenLight],
-    /** "awake" is the seconds since the film started. "scene" 1 types a first web page instead of the commit; 2 plays a game; 3 builds the site. */
+    /** "awake" is the seconds since the film started. "scene" 1 types a first web page instead of the commit; 2 is switched off; 3 builds the site. */
     update(t: number, time: number, awake: number, scene = 0) {
       const near = group.visible ? 1 : 0;
       // The lamp stutters once, like a real switch.
@@ -196,7 +181,7 @@ export function desk() {
       bulbLight.color.setRGB(16 * on, 10.5 * on, 6 * on);
       screenLight.intensity = 0.9 * near;
       if (!near) return;
-      if (scene === 2) game(time);
+      if (scene === 2) off();
       else if (scene === 3) build(t);
       else type(Math.round(THREE.MathUtils.clamp((t - 0.12) / 0.8, 0, 1) * (scene ? FIRST : COMMAND).length), t > 1.12, time % 1 < 0.55, scene === 1);
       send.position.y = enter.y - 0.008 * Math.exp(-(((t - 1.1) / 0.05) ** 2));
