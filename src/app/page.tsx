@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Sentence } from "@/components/sentence";
 import { about, links, posts } from "@/content/profile";
 import { projects } from "@/content/projects";
@@ -26,9 +27,18 @@ export default function Home() {
 
       <main>
         <section className="px-5 pt-8 pb-16 md:px-10 md:pt-12 md:pb-20">
-          <p className={`mb-6 max-w-[40ch] ${lead}`}>
-            Lead Engineer, full-stack and AI. I bring AI into live products without breaking them.
-          </p>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+            <p className={`max-w-[40ch] ${lead}`}>
+              Lead Engineer, full-stack and AI. I bring AI into live products without breaking them.
+            </p>
+            {/* Hidden from anyone who asks for less motion, because the film is nothing but motion. */}
+            <p className="flex items-center gap-4 font-medium whitespace-nowrap motion-reduce:hidden">
+              <Link href="/story" className="bg-ink px-6 py-3 text-white hover:bg-accent">
+                Watch my story
+              </Link>
+              2.5 min with sound
+            </p>
+          </div>
           <Sentence />
         </section>
 
